@@ -34,6 +34,7 @@ interface IdeaFormProps {
   onCancelHref: string
   serverErrors?: Record<string, string>
   notice?: React.ReactNode
+  requireDirty?: boolean
 }
 
 function IdeaForm({
@@ -44,6 +45,7 @@ function IdeaForm({
   onCancelHref,
   serverErrors,
   notice,
+  requireDirty = false,
 }: IdeaFormProps) {
   const {
     register,
@@ -51,7 +53,7 @@ function IdeaForm({
     control,
     watch,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<IdeaFormValues>({
     resolver: zodResolver(ideaSchema),
     mode: "onSubmit",
@@ -163,7 +165,7 @@ function IdeaForm({
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="submit"
-          disabled={pending}
+          disabled={pending || (requireDirty && !isDirty)}
           className="h-11 rounded-[10px] border border-ink bg-ink px-5 text-cream hover:bg-ink/85"
         >
           {pending ? (
