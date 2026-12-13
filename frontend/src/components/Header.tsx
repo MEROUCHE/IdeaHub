@@ -31,7 +31,7 @@ function Header({ user, onSignOut }: HeaderProps) {
           <span className="flex flex-col">
             <span className="font-serif text-[26px] leading-none font-bold">
               <span className="text-ink">idea</span>
-              <span className="text-violet-800">hub.</span>
+              <span className="text-brand">hub.</span>
             </span>
             <span className="mt-1 hidden font-mono text-[8px] tracking-[0.18em] text-ink min-[640px]:block">
               CSCC TECH DEPARTMENT

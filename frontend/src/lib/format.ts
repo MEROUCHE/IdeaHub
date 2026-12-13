@@ -28,9 +28,15 @@ export function initials(name: string): string {
   return `${first}${last}`.toUpperCase()
 }
 
-export interface AuthorName {
+import type { components } from "@/api/schema"
+
+export type AuthorName = Omit<
+  components["schemas"]["AuthorDto"],
+  "fullName" | "username" | "avatarUrl"
+> & {
   fullName?: string | null
   username?: string | null
+  avatarUrl?: string | null
 }
 
 export function displayName(author: AuthorName): string {

@@ -8,11 +8,15 @@
 
 ## Step 2a
 
-- The generated schema in `src/api/schema.d.ts` is stale: categories are still `PROJECT | EVENT | IMPROVEMENT | OTHER` and `AuthorDto` has no `fullName`. Per the plan and this step, `src/lib/categories.ts` uses `PROJECT, EVENT, EDUCATION, COMMUNITY, OTHER`, and `displayName` accepts an optional nullable `fullName`. When `docs/openapi.json` is refreshed (Phase 0), switch `Category` to the schema-derived type and drop the local `fullName` extension.
 - `initials` for a one-word name returns its first two letters uppercased (e.g. `Samir` -> `SA`); an empty name returns an empty string.
 - StatusBadge tone colors use Tailwind's amber/green/red/gray palettes as named in the plan's design system.
 
 ## Step 2b
 
-- The wordmark's purple accent ("hub.") is sampled from the mockups at about `#5E3090` and rendered with Tailwind's `violet-800`, since no purple text token exists yet; add a token in a later design-system step if desired.
 - The Admin pill marker is a small lime diamond (`rotate-45`), matching the pale dot in the admin mockup.
+
+## Step 2c
+
+- The brand purple accent is the `--brand` theme token (`#5e3090`, sampled from the mockups), exposed as `text-brand`/`bg-brand`; the Header wordmark no longer uses Tailwind `violet-800`.
+- `Category` is derived from the regenerated schema (`IdeaSummary.category`) and `displayName` accepts the generated `AuthorDto` shape (with nullable `fullName`/`username`, as returned by the backend).
+- `useCurrentUser` (`src/features/auth/useCurrentUser.ts`) is a temporary stub returning `{ user: null }`, and `AppLayout` passes a no-op `onSignOut` to the Header; both are replaced in Phase 3 (auth).

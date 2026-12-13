@@ -6,13 +6,11 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react"
+import type { components } from "@/api/schema"
 
-export type Category =
-  | "PROJECT"
-  | "EVENT"
-  | "EDUCATION"
-  | "COMMUNITY"
-  | "OTHER"
+export type Category = NonNullable<
+  components["schemas"]["IdeaSummary"]["category"]
+>
 
 export interface CategoryInfo {
   label: string

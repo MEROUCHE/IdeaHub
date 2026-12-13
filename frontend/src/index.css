@@ -14,6 +14,7 @@
     --color-lavender: var(--lavender);
     --color-lime: var(--lime);
     --color-peach: var(--peach);
+    --color-brand: var(--brand);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -61,6 +62,7 @@
     --lavender: #e4d0f9;
     --lime: #e6f691;
     --peach: #f8b898;
+    --brand: #5e3090;
     --background: var(--cream);
     --foreground: var(--ink);
     --card: #fefdf9;

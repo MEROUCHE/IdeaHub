@@ -1,5 +1,6 @@
 import Avatar from "@/components/Avatar"
 import CategoryTag from "@/components/CategoryTag"
+import Footer from "@/components/Footer"
 import Header from "@/components/Header"
 import PageHero from "@/components/PageHero"
 import StatusBadge from "@/components/StatusBadge"
@@ -11,7 +12,7 @@ const AVATAR_IMAGE =
 
 function StyleGuidePage() {
   return (
-    <main className="mx-auto w-full max-w-[1040px] space-y-10 px-4 py-10">
+    <div className="space-y-10">
       <h1 className="font-serif text-5xl font-bold text-ink">Styleguide</h1>
 
       <section>
@@ -112,7 +113,14 @@ function StyleGuidePage() {
           </div>
         </div>
       </section>
-    </main>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">FOOTER</h2>
+        <div className="mt-4">
+          <Footer />
+        </div>
+      </section>
+    </div>
   )
 }
 
