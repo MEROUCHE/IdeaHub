@@ -1,0 +1,100 @@
+package com.cscc.ideahub.comment;
+
+import com.cscc.ideahub.common.ConflictException;
+import com.cscc.ideahub.common.ForbiddenException;
+import com.cscc.ideahub.common.NotFoundException;
+import com.cscc.ideahub.common.PageResponse;
+import com.cscc.ideahub.idea.AuthorDto;
+import com.cscc.ideahub.idea.Idea;
+import com.cscc.ideahub.idea.IdeaRepository;
+import com.cscc.ideahub.idea.IdeaService;
+import com.cscc.ideahub.idea.IdeaStatus;
+import com.cscc.ideahub.security.UserPrincipal;
+import com.cscc.ideahub.user.User;
+import com.cscc.ideahub.user.UserRepository;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class CommentService {
+
+    private final CommentRepository commentRepository;
+    private final IdeaRepository ideaRepository;
+    private final IdeaService ideaService;
+    private final UserRepository userRepository;
+
+    public CommentService(
+            CommentRepository commentRepository,
+            IdeaRepository ideaRepository,
+            IdeaService ideaService,
+            UserRepository userRepository
+    ) {
+        this.commentRepository = commentRepository;
+        this.ideaRepository = ideaRepository;
+        this.ideaService = ideaService;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<CommentDto> getComments(Long ideaId, UserPrincipal viewer, Pageable pageable) {
+        ideaService.findVisibleIdea(ideaId, viewer);
+        return PageResponse.from(
+                commentRepository.findByIdeaIdOrderByCreatedAtAscIdAsc(ideaId, pageable)
+                        .map(this::toDto)
+        );
+    }
+
+    @Transactional
+    public CommentDto createComment(Long ideaId, UserPrincipal author, CommentRequest request) {
+        Idea idea = ideaRepository.findById(ideaId)
+                .orElseThrow(() -> new NotFoundException("Idea not found"));
+        if (idea.getStatus() == IdeaStatus.ARCHIVED) {
+            throw new ConflictException("Archived ideas cannot receive new comments");
+        }
+        if (idea.getStatus() != IdeaStatus.APPROVED) {
+            throw new NotFoundException("Idea not found");
+        }
+        User user = userRepository.findById(author.getId())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        Comment saved = commentRepository.saveAndFlush(new Comment(user, idea, request.content()));
+        return toDto(saved);
+    }
+
+    @Transactional
+    public CommentDto updateComment(Long commentId, UserPrincipal actor, CommentRequest request) {
+        Comment comment = findComment(commentId);
+        if (!comment.getUser().getId().equals(actor.getId())) {
+            throw new ForbiddenException("Only the author can edit this comment");
+        }
+        comment.setContent(request.content());
+        commentRepository.saveAndFlush(comment);
+        return toDto(comment);
+    }
+
+    @Transactional
+    public void deleteComment(Long commentId, UserPrincipal actor) {
+        Comment comment = findComment(commentId);
+        boolean owner = comment.getUser().getId().equals(actor.getId());
+        if (!owner && !actor.isAdmin()) {
+            throw new ForbiddenException("You do not have permission to delete this comment");
+        }
+        commentRepository.delete(comment);
+    }
+
+    private Comment findComment(Long commentId) {
+        return commentRepository.findWithUserById(commentId)
+                .orElseThrow(() -> new NotFoundException("Comment not found"));
+    }
+
+    private CommentDto toDto(Comment comment) {
+        User author = comment.getUser();
+        return new CommentDto(
+                comment.getId(),
+                comment.getContent(),
+                new AuthorDto(author.getId(), author.getUsername(), author.getAvatarUrl()),
+                comment.getCreatedAt(),
+                comment.getUpdatedAt()
+        );
+    }
+}
