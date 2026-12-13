@@ -10,6 +10,7 @@ interface PageHeroProps {
   badge?: ReactNode
   illustration?: ReactNode
   className?: string
+  titleAs?: "h1" | "h2"
 }
 
 const TONE_CLASSES: Record<PageHeroTone, string> = {
@@ -31,7 +32,9 @@ function PageHero({
   badge,
   illustration,
   className,
+  titleAs = "h1",
 }: PageHeroProps) {
+  const Heading = titleAs
   return (
     <div
       className={cn(
@@ -41,7 +44,9 @@ function PageHero({
       )}
     >
       <div>
-        <h1 className="font-serif text-4xl font-bold sm:text-5xl">{title}</h1>
+        <Heading className="font-serif text-4xl font-bold sm:text-5xl">
+          {title}
+        </Heading>
         {subtitle ? (
           <p className={cn("mt-3 text-base", SUBTITLE_CLASSES[tone])}>
             {subtitle}
@@ -49,7 +54,9 @@ function PageHero({
         ) : null}
         {badge ? <div className="mt-5">{badge}</div> : null}
       </div>
-      {illustration ? <div className="shrink-0">{illustration}</div> : null}
+      {illustration ? (
+        <div className="hidden shrink-0 min-[640px]:block">{illustration}</div>
+      ) : null}
     </div>
   )
 }

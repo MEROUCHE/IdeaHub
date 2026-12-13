@@ -12,7 +12,7 @@ interface HeaderProps {
 
 function pillClassName({ isActive }: { isActive: boolean }) {
   return cn(
-    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-ink transition-colors",
+    "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-ink transition-colors",
     isActive ? "bg-ink text-cream" : "hover:bg-lavender",
   )
 }
@@ -21,7 +21,10 @@ function Header({ user, onSignOut, loading = false }: HeaderProps) {
   return (
     <header className="border-b border-ink bg-card">
       <div className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+        <Link
+          to="/"
+          className="flex min-h-[40px] shrink-0 items-center gap-2.5"
+        >
           <span className="flex size-9 items-center justify-center rounded-lg border border-ink bg-white p-1">
             <img
               src="/logo.svg"
@@ -84,7 +87,7 @@ function Header({ user, onSignOut, loading = false }: HeaderProps) {
               <Button
                 asChild
                 variant="outline"
-                className="rounded-full border-ink bg-white px-4 text-ink hover:bg-lavender"
+                className="h-10 rounded-full border-ink bg-white px-4 text-ink hover:bg-lavender"
               >
                 <Link to="/join">
                   Join

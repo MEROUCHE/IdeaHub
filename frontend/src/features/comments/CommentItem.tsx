@@ -166,7 +166,7 @@ function CommentItem({
                     variant="ghost"
                     size="sm"
                     onClick={() => setEditing(true)}
-                    className="text-ink hover:bg-lavender"
+                    className="min-h-[40px] text-ink hover:bg-lavender"
                   >
                     Edit
                   </Button>
@@ -177,7 +177,7 @@ function CommentItem({
                     variant="ghost"
                     size="sm"
                     onClick={() => setConfirmDeleteOpen(true)}
-                    className="text-red-600 hover:bg-red-50"
+                    className="min-h-[40px] text-red-600 hover:bg-red-50 hover:text-red-700"
                   >
                     Delete
                   </Button>

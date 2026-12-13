@@ -10,6 +10,7 @@ import AuthSubmitButton from "@/features/auth/AuthSubmitButton"
 import { getAuthFieldErrors } from "@/features/auth/errors"
 import { registerSchema, type RegisterValues } from "@/features/auth/schemas"
 import { useRegister } from "@/features/auth/useRegister"
+import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
 const FIELD_ORDER: readonly Path<RegisterValues>[] = [
   "username",
@@ -19,6 +20,8 @@ const FIELD_ORDER: readonly Path<RegisterValues>[] = [
 ]
 
 function JoinPage() {
+  useDocumentTitle("Join IdeaHub - IdeaHub")
+
   const [searchParams] = useSearchParams()
   const nextParam = searchParams.get("next")
   const navigate = useNavigate()

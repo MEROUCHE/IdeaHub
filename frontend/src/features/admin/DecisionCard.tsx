@@ -97,7 +97,7 @@ function DecisionCard({ idea, viewerId }: DecisionCardProps) {
             onClick={() => {
               void runDecision("approve")
             }}
-            className="border border-ink bg-ink text-cream hover:bg-ink/85"
+            className="h-10 border border-ink bg-ink text-cream hover:bg-ink/85"
           >
             Approve
           </Button>
@@ -106,7 +106,7 @@ function DecisionCard({ idea, viewerId }: DecisionCardProps) {
             variant="outline"
             disabled={pending}
             onClick={() => setRejectOpen(true)}
-            className="border-red-600 bg-white text-red-600 hover:bg-red-50 hover:text-red-600"
+            className="h-10 border-red-600 bg-white text-red-600 hover:bg-red-50 hover:text-red-700"
           >
             Reject
           </Button>
@@ -120,7 +120,7 @@ function DecisionCard({ idea, viewerId }: DecisionCardProps) {
             onClick={() => {
               void runDecision(idea.isFeatured ? "unpin" : "pin")
             }}
-            className="border-ink bg-white text-ink hover:bg-lavender"
+            className="h-10 border-ink bg-white text-ink hover:bg-lavender"
           >
             {idea.isFeatured ? "Unpin" : "Pin to top"}
           </Button>
@@ -129,7 +129,7 @@ function DecisionCard({ idea, viewerId }: DecisionCardProps) {
             variant="outline"
             disabled={pending}
             onClick={() => setArchiveOpen(true)}
-            className="border-red-600 bg-white text-red-600 hover:bg-red-50 hover:text-red-600"
+            className="h-10 border-red-600 bg-white text-red-600 hover:bg-red-50 hover:text-red-700"
           >
             Archive
           </Button>

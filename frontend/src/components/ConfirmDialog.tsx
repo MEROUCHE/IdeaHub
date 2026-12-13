@@ -56,7 +56,7 @@ function ConfirmDialog({
             variant="outline"
             disabled={pending}
             onClick={() => onOpenChange(false)}
-            className="border-ink bg-white text-ink hover:bg-lavender"
+            className="h-10 min-h-[40px] border-ink bg-white text-ink hover:bg-lavender"
           >
             {cancelLabel}
           </Button>
@@ -65,7 +65,7 @@ function ConfirmDialog({
             disabled={pending || confirmDisabled}
             onClick={onConfirm}
             className={cn(
-              "border border-ink",
+              "h-10 min-h-[40px] border border-ink",
               tone === "danger"
                 ? "bg-red-600 text-white hover:bg-red-600/90"
                 : "bg-ink text-cream hover:bg-ink/85",

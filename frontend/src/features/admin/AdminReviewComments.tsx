@@ -60,7 +60,7 @@ function AdminCommentRow({
             variant="ghost"
             size="sm"
             onClick={() => setConfirmOpen(true)}
-            className="text-red-600 hover:bg-red-50 hover:text-red-600"
+            className="min-h-[40px] text-red-600 hover:bg-red-50 hover:text-red-700"
           >
             Delete
           </Button>
@@ -127,7 +127,7 @@ function AdminReviewComments({ ideaId, viewerId }: AdminReviewCommentsProps) {
               variant="outline"
               disabled={commentsQuery.isFetchingNextPage}
               onClick={() => void commentsQuery.fetchNextPage()}
-              className="mt-4 w-full border-ink bg-white text-ink hover:bg-lavender"
+              className="mt-4 h-11 w-full border-ink bg-white text-ink hover:bg-lavender"
             >
               {commentsQuery.isFetchingNextPage ? (
                 <>

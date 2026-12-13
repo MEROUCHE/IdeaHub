@@ -1,21 +1,32 @@
+import { Suspense, lazy } from "react"
 import { createBrowserRouter, type RouteObject } from "react-router"
 import AppLayout from "@/components/AppLayout"
-import AdminIdeaPage from "@/features/admin/AdminIdeaPage"
-import AdminDashboardPage from "@/features/admin/AdminDashboardPage"
+import PageSkeleton from "@/components/PageSkeleton"
 import JoinPage from "@/features/auth/JoinPage"
 import LoginPage from "@/features/auth/LoginPage"
-import EditIdeaPage from "@/features/my-ideas/EditIdeaPage"
 import FeedPage from "@/features/ideas/FeedPage"
 import IdeaDetailPage from "@/features/ideas/IdeaDetailPage"
-import MyIdeasPage from "@/features/my-ideas/MyIdeasPage"
-import ProposeIdeaPage from "@/features/ideas/ProposeIdeaPage"
-import ProfilePage from "@/features/profile/ProfilePage"
 import StyleGuidePage from "@/features/styleguide/StyleGuidePage"
 import GuestOnly from "@/routes/GuestOnly"
 import NotFoundPage from "@/routes/NotFoundPage"
 import RequireAdmin from "@/routes/RequireAdmin"
 import RouteErrorPage from "@/routes/RouteErrorPage"
 import RequireAuth from "@/routes/RequireAuth"
+
+const AdminDashboardPage = lazy(
+  () => import("@/features/admin/AdminDashboardPage"),
+)
+const AdminIdeaPage = lazy(() => import("@/features/admin/AdminIdeaPage"))
+const ProfilePage = lazy(() => import("@/features/profile/ProfilePage"))
+const MyIdeasPage = lazy(() => import("@/features/my-ideas/MyIdeasPage"))
+const EditIdeaPage = lazy(() => import("@/features/my-ideas/EditIdeaPage"))
+const ProposeIdeaPage = lazy(
+  () => import("@/features/ideas/ProposeIdeaPage"),
+)
+
+function suspended(element: React.ReactNode) {
+  return <Suspense fallback={<PageSkeleton />}>{element}</Suspense>
+}
 
 export const appRoutes: RouteObject[] = [
   {
@@ -34,17 +45,35 @@ export const appRoutes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
-          { path: "/profile", element: <ProfilePage /> },
-          { path: "/my-ideas", element: <MyIdeasPage /> },
-          { path: "/ideas/new", element: <ProposeIdeaPage /> },
-          { path: "/my-ideas/:id/edit", element: <EditIdeaPage /> },
+          {
+            path: "/profile",
+            element: suspended(<ProfilePage />),
+          },
+          {
+            path: "/my-ideas",
+            element: suspended(<MyIdeasPage />),
+          },
+          {
+            path: "/ideas/new",
+            element: suspended(<ProposeIdeaPage />),
+          },
+          {
+            path: "/my-ideas/:id/edit",
+            element: suspended(<EditIdeaPage />),
+          },
         ],
       },
       {
         element: <RequireAdmin />,
         children: [
-          { path: "/admin", element: <AdminDashboardPage /> },
-          { path: "/admin/ideas/:id", element: <AdminIdeaPage /> },
+          {
+            path: "/admin",
+            element: suspended(<AdminDashboardPage />),
+          },
+          {
+            path: "/admin/ideas/:id",
+            element: suspended(<AdminIdeaPage />),
+          },
         ],
       },
       ...(import.meta.env.DEV

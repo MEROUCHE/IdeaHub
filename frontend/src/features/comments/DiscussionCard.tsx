@@ -83,7 +83,7 @@ function DiscussionCard({ ideaId, status, commentCount }: DiscussionCardProps) {
                 variant="outline"
                 disabled={commentsQuery.isFetchingNextPage}
                 onClick={() => void commentsQuery.fetchNextPage()}
-                className="mt-4 w-full border-ink bg-white text-ink hover:bg-lavender"
+                className="mt-4 h-11 w-full border-ink bg-white text-ink hover:bg-lavender"
               >
                 {commentsQuery.isFetchingNextPage ? (
                   <>

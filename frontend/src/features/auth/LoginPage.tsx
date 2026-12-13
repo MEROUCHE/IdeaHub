@@ -14,8 +14,10 @@ import { getAuthFieldErrors } from "@/features/auth/errors"
 import { loginSchema, type LoginValues } from "@/features/auth/schemas"
 import { useLogin } from "@/features/auth/useLogin"
 import { safeNext } from "@/lib/safeNext"
+import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
 function LoginPage() {
+  useDocumentTitle("Log in - IdeaHub")
   const [searchParams] = useSearchParams()
   const nextParam = searchParams.get("next")
   const navigate = useNavigate()

@@ -92,14 +92,14 @@ function AdminIdeaPage() {
           ) : null}
         </div>
 
-        <h1 className="mt-4 font-serif text-3xl leading-tight font-bold text-ink sm:text-4xl">
+        <h2 className="mt-4 font-serif text-3xl leading-tight font-bold text-ink sm:text-4xl">
           {idea.title ?? ""}
-        </h1>
+        </h2>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Avatar name={name} avatarUrl={author?.avatarUrl} size="sm" />
           <span className="text-sm font-medium text-ink">{name}</span>
-          <span className="font-mono text-sm text-ink/60">
+          <span className="font-mono text-sm text-ink/70">
             @{author?.username ?? ""}
           </span>
         </div>

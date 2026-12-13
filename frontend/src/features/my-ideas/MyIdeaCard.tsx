@@ -81,7 +81,7 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
           asChild
           variant="outline"
           size="sm"
-          className="border-ink bg-white text-ink hover:bg-lavender"
+          className="h-10 border-ink bg-white text-ink hover:bg-lavender"
         >
           <Link to={`/ideas/${ideaId}`}>View</Link>
         </Button>
@@ -91,7 +91,7 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
             asChild
             variant="outline"
             size="sm"
-            className="border-ink bg-white text-ink hover:bg-lavender"
+            className="h-10 border-ink bg-white text-ink hover:bg-lavender"
           >
             <Link to={`/my-ideas/${ideaId}/edit`}>Edit</Link>
           </Button>
@@ -102,7 +102,7 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
             asChild
             variant="outline"
             size="sm"
-            className="border-ink bg-white text-ink hover:bg-lavender"
+            className="h-10 border-ink bg-white text-ink hover:bg-lavender"
           >
             <Link to={`/my-ideas/${ideaId}/edit`}>Edit and resubmit</Link>
           </Button>
@@ -114,11 +114,11 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
               asChild
               variant="outline"
               size="sm"
-              className="border-ink bg-white text-ink hover:bg-lavender"
+              className="h-10 border-ink bg-white text-ink hover:bg-lavender"
             >
               <Link to={`/my-ideas/${ideaId}/edit`}>Edit</Link>
             </Button>
-            <span className="text-xs text-ink/60">
+            <span className="text-xs text-ink/70">
               Editing sends it back for review.
             </span>
           </>
@@ -132,7 +132,7 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
             variant="ghost"
             size="sm"
             onClick={() => setConfirmOpen(true)}
-            className="ml-auto text-red-600 hover:bg-red-50 hover:text-red-600"
+            className="ml-auto min-h-[40px] text-red-600 hover:bg-red-50 hover:text-red-700"
           >
             Withdraw
           </Button>

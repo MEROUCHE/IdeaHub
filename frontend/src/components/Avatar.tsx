@@ -33,6 +33,8 @@ function Avatar({ name, avatarUrl, size = "md", className }: AvatarProps) {
         <img
           src={avatarUrl ?? undefined}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="size-full object-cover"
           onError={() => setFailedUrl(avatarUrl ?? null)}
         />

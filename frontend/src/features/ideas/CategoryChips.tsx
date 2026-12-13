@@ -7,7 +7,7 @@ interface CategoryChipsProps {
 }
 
 const CHIP_BASE =
-  "rounded-full border border-ink px-3.5 py-1.5 text-sm font-medium transition-colors"
+  "inline-flex min-h-[40px] items-center justify-center rounded-full border border-ink px-3.5 py-1.5 text-sm font-medium transition-colors"
 
 function CategoryChips({ value, onChange }: CategoryChipsProps) {
   return (

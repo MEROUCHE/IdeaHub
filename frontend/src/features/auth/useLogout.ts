@@ -13,5 +13,8 @@ export function useLogout() {
       queryClient.setQueryData(authKeys.me, null)
       toast.success("Signed out.")
     },
+    onError: () => {
+      toast.error("Could not sign out. Please try again.")
+    },
   })
 }

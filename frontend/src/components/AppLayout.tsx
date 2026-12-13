@@ -20,6 +20,12 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-svh flex-col bg-cream">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-[40px] focus:items-center focus:rounded-[10px] focus:border focus:border-ink focus:bg-card focus:px-4 focus:py-2 focus:text-ink"
+      >
+        Skip to content
+      </a>
       <ScrollToTop />
       <Header user={user} loading={isLoading} onSignOut={handleSignOut} />
       <main

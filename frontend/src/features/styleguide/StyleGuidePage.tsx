@@ -19,12 +19,15 @@ import IdeaCardShowcase from "@/features/styleguide/IdeaCardShowcase"
 import PageHero from "@/components/PageHero"
 import StatusBadge from "@/components/StatusBadge"
 import { CATEGORIES } from "@/lib/categories"
+import { useDocumentTitle } from "@/lib/useDocumentTitle"
 import { STATUS_ORDER } from "@/lib/status"
 
 const AVATAR_IMAGE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23E4D0F9'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23F8B898'/%3E%3C/svg%3E"
 
 function StyleGuidePage() {
+  useDocumentTitle("Styleguide - IdeaHub")
+
   return (
     <div className="space-y-10">
       <h1 className="font-serif text-5xl font-bold text-ink">Styleguide</h1>
@@ -62,17 +65,17 @@ function StyleGuidePage() {
       <section>
         <h2 className="font-mono text-xs text-ink/70">PAGE HERO</h2>
         <div className="mt-4 space-y-6">
-          <PageHero
+          <PageHero titleAs="h2"
             title="My profile"
             subtitle="Tell the community a little about yourself."
             tone="lavender"
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="Propose an idea"
             subtitle="Great ideas begin with a clear description of the problem."
             tone="lime"
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="Admin dashboard"
             subtitle="Review proposals and manage what goes live."
             tone="ink"
@@ -127,37 +130,37 @@ function StyleGuidePage() {
       <section>
         <h2 className="font-mono text-xs text-ink/70">ILLUSTRATIONS</h2>
         <div className="mt-4 space-y-6">
-          <PageHero
+          <PageHero titleAs="h2"
             title="Welcome back."
             subtitle="Log in to pick up where you left off."
             tone="lavender"
             illustration={<DoorIllustration className="w-40" />}
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="My profile"
             subtitle="Tell the community a little about yourself."
             tone="lavender"
             illustration={<IdCardIllustration className="w-40" />}
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="Join IdeaHub"
             subtitle="Share proposals, vote, and join the discussion."
             tone="lime"
             illustration={<PlusCardIllustration className="w-40" />}
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="Propose an idea"
             subtitle="Great ideas begin with a clear description of the problem."
             tone="lime"
             illustration={<PencilPaperIllustration className="w-40" />}
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="Admin dashboard"
             subtitle="Review proposals and manage what goes live."
             tone="ink"
             illustration={<AdminPanelIllustration className="w-36" />}
           />
-          <PageHero
+          <PageHero titleAs="h2"
             title="Ideas travel further together."
             tone="lavender"
             illustration={<BoxesIllustration className="w-44" />}

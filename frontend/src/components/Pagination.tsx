@@ -20,6 +20,7 @@ function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
       <Button
         type="button"
         variant="secondary"
+        className="h-10 min-h-[40px]"
         disabled={page <= 0}
         onClick={() => onPageChange(page - 1)}
       >
@@ -32,6 +33,7 @@ function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
       <Button
         type="button"
         variant="secondary"
+        className="h-10 min-h-[40px]"
         disabled={page >= totalPages - 1}
         onClick={() => onPageChange(page + 1)}
       >

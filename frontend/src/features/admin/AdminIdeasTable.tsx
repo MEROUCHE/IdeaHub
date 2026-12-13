@@ -43,7 +43,7 @@ function AdminIdeasTable({ ideas }: AdminIdeasTableProps) {
                     />
                   ) : null}
                 </p>
-                <p className="mt-0.5 text-sm text-ink/60">
+                <p className="mt-0.5 text-sm text-ink/70">
                   {displayName(idea.author ?? {})} ·{" "}
                   {idea.category
                     ? CATEGORY_INFO[idea.category].pluralLabel
@@ -61,7 +61,7 @@ function AdminIdeasTable({ ideas }: AdminIdeasTableProps) {
                   asChild
                   variant="outline"
                   size="sm"
-                  className="border-ink bg-white text-ink hover:bg-lavender"
+                  className="h-10 border-ink bg-white text-ink hover:bg-lavender"
                 >
                   <Link to={`/admin/ideas/${idea.id ?? 0}`}>
                     Review

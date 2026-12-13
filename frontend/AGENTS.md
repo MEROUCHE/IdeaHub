@@ -34,5 +34,12 @@ No Redux. Fonts via @fontsource.
   ASSUMPTIONS.md and stop for owner review.
 
 ## Progress
-- Phase 0 (backend changes B1 to B4): not started
-- Phase 1 scaffold: not started
+- Phase 0 (backend changes B1 to B4): done
+- Phase 1 scaffold (1a + 1b): done
+- Phase 2 layout and design system (2a–2f): done
+- Phase 3 auth (3a–3c): done
+- Phase 4 feed, voting, details, comments (4a–4d): done
+- Phase 5 member area (5a–5d): done
+- Phase 6 admin (all parts): done
+- Phase 7 quality (resilience, performance, accessibility, responsive, axe tests, consistency, docs): done
+- Phase 8 docker/compose wiring: not started

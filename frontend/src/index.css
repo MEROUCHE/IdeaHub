@@ -77,7 +77,7 @@
     --muted-foreground: #5a4a63;
     --accent: var(--lavender);
     --accent-foreground: var(--ink);
-    --destructive: oklch(0.577 0.245 27.325);
+    --destructive: oklch(0.54 0.245 27.325);
     --border: var(--ink);
     --input: var(--ink);
     --ring: var(--ink);
@@ -141,4 +141,15 @@
   html {
     @apply font-sans;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

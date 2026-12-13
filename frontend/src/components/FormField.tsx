@@ -96,7 +96,7 @@ function FormField({
               </p>
             ) : null}
             {hint ? (
-              <p id={hintId} className="text-sm text-ink/60">
+              <p id={hintId} className="text-sm text-ink/70">
                 {hint}
               </p>
             ) : null}

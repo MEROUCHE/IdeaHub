@@ -54,7 +54,7 @@ function StatsBar({ viewerId }: { viewerId: ViewerId }) {
                   <p className="font-serif text-3xl font-bold text-ink">
                     {formatted}
                   </p>
-                  <p className="mt-1 text-sm text-ink/60">{label}</p>
+                  <p className="mt-1 text-sm text-ink/70">{label}</p>
                 </>
               )}
               <Icon
