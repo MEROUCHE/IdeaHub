@@ -145,7 +145,7 @@ class IdeaLifecycleIntegrationTest extends AbstractIntegrationTest {
 
         mockMvc.perform(put("/api/ideas/" + ideaId).contextPath("/api").cookie(owner)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(ideaJson("Edited after approval", VALID_DESCRIPTION, "IMPROVEMENT")))
+                        .content(ideaJson("Edited after approval", VALID_DESCRIPTION, "EDUCATION")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.isFeatured").value(false));

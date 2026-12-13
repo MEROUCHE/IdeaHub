@@ -72,7 +72,7 @@ class IdeaFeedIntegrationTest extends AbstractIntegrationTest {
     void approvedIdeaIsPublicInFeedAndDetail() throws Exception {
         Cookie owner = registerAndLogin("feed_public", "feed_public@example.com");
         Cookie admin = login("admin", ADMIN_PASSWORD);
-        long ideaId = createIdea(owner, "Public approved idea", VALID_DESCRIPTION, "IMPROVEMENT");
+        long ideaId = createIdea(owner, "Public approved idea", VALID_DESCRIPTION, "EDUCATION");
 
         approve(admin, ideaId);
 
@@ -96,7 +96,7 @@ class IdeaFeedIntegrationTest extends AbstractIntegrationTest {
         approve(admin, createIdea(owner, "Evening Jazz Night",
                 "A live SOLAR themed music event in the park.", "EVENT"));
         approve(admin, createIdea(owner, "Repair Cafe",
-                "Bring broken items and get free repair help.", "IMPROVEMENT"));
+                "Bring broken items and get free repair help.", "COMMUNITY"));
         approve(admin, createIdea(owner, "100% Compost Drive",
                 "A literal percent sign appears in this title.", "OTHER"));
         approve(admin, createIdea(owner, "100X Compost Drive",

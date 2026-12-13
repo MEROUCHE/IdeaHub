@@ -15,7 +15,7 @@ This file records every owner decision and implementation assumption beyond or c
 
 ## 2. Idea & Comment Lifecycle
 
-- **Categories**: `PROJECT`, `EVENT`, `IMPROVEMENT`, `OTHER` only (enum plus database check constraint).
+- **Categories**: `PROJECT`, `EVENT`, `EDUCATION`, `COMMUNITY`, `OTHER` only (enum plus database check constraint). V2 migration replaces the old constraint and maps existing `IMPROVEMENT` rows to `OTHER`.
 - **New ideas**: Created with status `PENDING`; only the admin can approve or reject.
 - **Withdrawing an idea (`DELETE /ideas/{id}`)**:
   - On a `PENDING` or `REJECTED` idea: permanently deletes the row and returns `204 No Content`.
