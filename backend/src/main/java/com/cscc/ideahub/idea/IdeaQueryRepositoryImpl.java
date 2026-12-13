@@ -32,7 +32,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
             where.append(" AND i.category = :category");
         }
         if (searchPattern != null) {
-            where.append(" AND (i.title ILIKE :pattern ESCAPE '\\\\' OR i.description ILIKE :pattern ESCAPE '\\\\')");
+            where.append(" AND (i.title ILIKE :pattern ESCAPE '\\' OR i.description ILIKE :pattern ESCAPE '\\')");
         }
 
         String orderBy = switch (sort) {
