@@ -10,6 +10,11 @@ import {
   PencilPaperIllustration,
   PlusCardIllustration,
 } from "@/components/illustrations"
+import {
+  ListSkeleton,
+  TableRowsSkeleton,
+} from "@/components/skeletons"
+import FormShowcase from "@/features/styleguide/FormShowcase"
 import IdeaCardShowcase from "@/features/styleguide/IdeaCardShowcase"
 import PageHero from "@/components/PageHero"
 import StatusBadge from "@/components/StatusBadge"
@@ -164,6 +169,21 @@ function StyleGuidePage() {
         <h2 className="font-mono text-xs text-ink/70">IDEA CARD</h2>
         <div className="mt-4">
           <IdeaCardShowcase />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">FORMS AND STATES</h2>
+        <div className="mt-4">
+          <FormShowcase />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">SKELETONS</h2>
+        <div className="mt-4 space-y-6">
+          <ListSkeleton count={2} />
+          <TableRowsSkeleton rows={3} columns={4} />
         </div>
       </section>
 
