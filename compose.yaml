@@ -1,12 +1,12 @@
 services:
   db:
     image: postgres:16
-    ports:
-      - "127.0.0.1:5433:5432"
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -33,12 +33,7 @@ services:
       db:
         condition: service_healthy
 
-  frontend:
-    build: ./frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
+# The frontend service is added later, when the frontend exists.
 
 volumes:
   db_data:
