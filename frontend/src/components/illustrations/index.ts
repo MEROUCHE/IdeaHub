@@ -1,0 +1,6 @@
+export { default as AdminPanelIllustration } from "./AdminPanelIllustration"
+export { default as BoxesIllustration } from "./BoxesIllustration"
+export { default as DoorIllustration } from "./DoorIllustration"
+export { default as IdCardIllustration } from "./IdCardIllustration"
+export { default as PencilPaperIllustration } from "./PencilPaperIllustration"
+export { default as PlusCardIllustration } from "./PlusCardIllustration"

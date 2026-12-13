@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 function renderFooter() {
-  render(
+  return render(
     <MemoryRouter>
       <Footer />
     </MemoryRouter>,
@@ -37,6 +37,14 @@ describe("Footer", () => {
 
     expect(
       screen.getByText(`© ${new Date().getFullYear()} IdeaHub`),
+    ).toBeInTheDocument()
+  })
+
+  it("contains the boxes illustration", () => {
+    const { container } = renderFooter()
+
+    expect(
+      container.querySelector('[data-illustration="boxes"]'),
     ).toBeInTheDocument()
   })
 })

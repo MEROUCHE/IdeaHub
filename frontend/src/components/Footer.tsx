@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react"
 import { Link } from "react-router"
+import { BoxesIllustration } from "@/components/illustrations"
 
 const YEAR = new Date().getFullYear()
 
@@ -30,7 +31,9 @@ function Footer() {
               </Link>
             </div>
           </div>
-          <div className="hidden w-44 shrink-0 sm:block" aria-hidden="true" />
+          <div className="hidden shrink-0 sm:block">
+            <BoxesIllustration className="w-44" />
+          </div>
         </div>
 
         <div className="mt-8 flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">

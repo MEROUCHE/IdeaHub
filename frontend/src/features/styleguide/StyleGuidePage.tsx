@@ -2,6 +2,14 @@ import Avatar from "@/components/Avatar"
 import CategoryTag from "@/components/CategoryTag"
 import Footer from "@/components/Footer"
 import Header from "@/components/Header"
+import {
+  AdminPanelIllustration,
+  BoxesIllustration,
+  DoorIllustration,
+  IdCardIllustration,
+  PencilPaperIllustration,
+  PlusCardIllustration,
+} from "@/components/illustrations"
 import PageHero from "@/components/PageHero"
 import StatusBadge from "@/components/StatusBadge"
 import { CATEGORIES } from "@/lib/categories"
@@ -71,11 +79,7 @@ function StyleGuidePage() {
                 Live
               </span>
             }
-            illustration={
-              <span className="flex size-16 items-center justify-center rounded-full border border-ink bg-peach font-mono text-xs text-ink">
-                art
-              </span>
-            }
+            illustration={<AdminPanelIllustration className="w-36" />}
           />
         </div>
       </section>
@@ -111,6 +115,47 @@ function StyleGuidePage() {
               onSignOut={() => undefined}
             />
           </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">ILLUSTRATIONS</h2>
+        <div className="mt-4 space-y-6">
+          <PageHero
+            title="Welcome back."
+            subtitle="Log in to pick up where you left off."
+            tone="lavender"
+            illustration={<DoorIllustration className="w-40" />}
+          />
+          <PageHero
+            title="My profile"
+            subtitle="Tell the community a little about yourself."
+            tone="lavender"
+            illustration={<IdCardIllustration className="w-40" />}
+          />
+          <PageHero
+            title="Join IdeaHub"
+            subtitle="Share proposals, vote, and join the discussion."
+            tone="lime"
+            illustration={<PlusCardIllustration className="w-40" />}
+          />
+          <PageHero
+            title="Propose an idea"
+            subtitle="Great ideas begin with a clear description of the problem."
+            tone="lime"
+            illustration={<PencilPaperIllustration className="w-40" />}
+          />
+          <PageHero
+            title="Admin dashboard"
+            subtitle="Review proposals and manage what goes live."
+            tone="ink"
+            illustration={<AdminPanelIllustration className="w-36" />}
+          />
+          <PageHero
+            title="Ideas travel further together."
+            tone="lavender"
+            illustration={<BoxesIllustration className="w-44" />}
+          />
         </div>
       </section>
 
