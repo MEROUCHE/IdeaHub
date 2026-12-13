@@ -105,7 +105,7 @@ function renderEdit(
     ),
   )
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: false, retryDelay: 10 } },
   })
   const router = createMemoryRouter(appRoutes, {
     initialEntries: [path],
@@ -247,7 +247,6 @@ describe("EditIdeaPage", () => {
       await screen.findByRole(
         "heading",
         { name: "404 — Page not found" },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
   })
@@ -270,7 +269,6 @@ describe("EditIdeaPage", () => {
         await screen.findByRole(
           "button",
           { name: "Try again" },
-          { timeout: 15000 },
         ),
       ).toBeInTheDocument()
 
@@ -281,7 +279,6 @@ describe("EditIdeaPage", () => {
         "Repair cafe",
       )
     },
-    30000,
   )
 
   it("PENDING: Save stays disabled until a change, then saves trimmed values", async () => {
@@ -567,7 +564,7 @@ describe("EditIdeaPage", () => {
       ),
     )
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
+      defaultOptions: { queries: { retry: false, retryDelay: 10 } },
     })
     const router = createMemoryRouter(appRoutes, {
       initialEntries: ["/my-ideas"],
@@ -604,7 +601,7 @@ describe("EditIdeaPage", () => {
       ),
     )
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
+      defaultOptions: { queries: { retry: false, retryDelay: 10 } },
     })
     const router = createMemoryRouter(appRoutes, {
       initialEntries: ["/ideas/1"],

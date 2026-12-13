@@ -159,7 +159,7 @@ describe("DiscussionCard", () => {
     )
     renderDetail(null, makeDetail())
 
-    await screen.findByText("Comment 1", {}, { timeout: 5000 })
+    await screen.findByText("Comment 1")
     expect(screen.getByText(/Log in to join the discussion\./)).toBeInTheDocument()
     expect(screen.queryByPlaceholderText("Share your thoughts")).toBeNull()
     const loginLinks = screen.getAllByRole("link", { name: "Log in" })
@@ -425,7 +425,7 @@ describe("DiscussionCard", () => {
     )
     renderDetail(MEMBER, makeDetail({ commentCount: 2 }))
 
-    await screen.findByText("Comment 1", {}, { timeout: 5000 })
+    await screen.findByText("Comment 1")
     expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(1)
     expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(1)
   })
@@ -445,7 +445,7 @@ describe("DiscussionCard", () => {
     )
     renderDetail(ADMIN, makeDetail({ commentCount: 2 }))
 
-    await screen.findByText("Comment 1", {}, { timeout: 5000 })
+    await screen.findByText("Comment 1")
     expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(1)
     expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(2)
   })

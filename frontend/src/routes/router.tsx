@@ -1,7 +1,7 @@
 import { createBrowserRouter, type RouteObject } from "react-router"
 import AppLayout from "@/components/AppLayout"
 import AdminIdeaPage from "@/features/admin/AdminIdeaPage"
-import AdminPage from "@/features/admin/AdminPage"
+import AdminDashboardPage from "@/features/admin/AdminDashboardPage"
 import JoinPage from "@/features/auth/JoinPage"
 import LoginPage from "@/features/auth/LoginPage"
 import EditIdeaPage from "@/features/my-ideas/EditIdeaPage"
@@ -41,7 +41,7 @@ export const appRoutes: RouteObject[] = [
       {
         element: <RequireAdmin />,
         children: [
-          { path: "/admin", element: <AdminPage /> },
+          { path: "/admin", element: <AdminDashboardPage /> },
           { path: "/admin/ideas/:id", element: <AdminIdeaPage /> },
         ],
       },

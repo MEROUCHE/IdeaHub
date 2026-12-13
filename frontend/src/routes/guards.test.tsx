@@ -65,7 +65,6 @@ describe("route guards", () => {
       await screen.findByRole(
         "heading",
         { name: "Welcome back." },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     await waitFor(() =>
@@ -101,7 +100,6 @@ describe("route guards", () => {
       await screen.findByRole(
         "heading",
         { name: "Community ideas" },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")

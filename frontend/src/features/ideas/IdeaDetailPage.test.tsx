@@ -85,7 +85,7 @@ function renderAt(path: string, user: UserDto | null) {
     ),
   )
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: false, retryDelay: 10 } },
   })
   const router = createMemoryRouter(appRoutes, {
     initialEntries: [path],
@@ -156,7 +156,6 @@ describe("IdeaDetailPage", () => {
       await screen.findByRole(
         "heading",
         { name: "404 — Page not found" },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
   })
@@ -179,7 +178,6 @@ describe("IdeaDetailPage", () => {
         await screen.findByRole(
           "button",
           { name: "Try again" },
-          { timeout: 15000 },
         ),
       ).toBeInTheDocument()
 
@@ -192,7 +190,6 @@ describe("IdeaDetailPage", () => {
         }),
       ).toBeInTheDocument()
     },
-    30000,
   )
 
   it("shows the status badge and a disabled vote button for a pending idea", async () => {

@@ -20,6 +20,7 @@ interface ConfirmDialogProps {
   cancelLabel?: string
   tone?: "default" | "danger"
   pending?: boolean
+  confirmDisabled?: boolean
   onConfirm: () => void
   children?: ReactNode
 }
@@ -33,6 +34,7 @@ function ConfirmDialog({
   cancelLabel = "Cancel",
   tone = "default",
   pending = false,
+  confirmDisabled = false,
   onConfirm,
   children,
 }: ConfirmDialogProps) {
@@ -60,7 +62,7 @@ function ConfirmDialog({
           </Button>
           <Button
             type="button"
-            disabled={pending}
+            disabled={pending || confirmDisabled}
             onClick={onConfirm}
             className={cn(
               "border border-ink",

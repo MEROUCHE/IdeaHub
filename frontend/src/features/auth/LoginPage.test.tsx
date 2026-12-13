@@ -81,7 +81,6 @@ describe("LoginPage", () => {
       await screen.findByRole(
         "heading",
         { name: "Community ideas" },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
@@ -111,7 +110,6 @@ describe("LoginPage", () => {
       await screen.findByRole(
         "heading",
         { name: "Community ideas" },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
@@ -175,7 +173,6 @@ describe("LoginPage", () => {
       await screen.findByRole(
         "heading",
         { name: "Community ideas" },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")

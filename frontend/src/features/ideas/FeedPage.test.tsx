@@ -178,7 +178,7 @@ describe("FeedPage", () => {
     ).toBe(false)
 
     expect(
-      await screen.findByText("Lofi library session", {}, { timeout: 3000 }),
+      await screen.findByText("Lofi library session"),
     ).toBeInTheDocument()
     vi.useRealTimers()
     expect(router.state.location.search).toContain("q=lofi")
@@ -188,7 +188,6 @@ describe("FeedPage", () => {
       ),
     ).toBe(true)
     },
-    15000,
   )
 
   it("sends the category and updates the URL and aria-pressed on chip click", async () => {
@@ -354,7 +353,6 @@ describe("FeedPage", () => {
       await screen.findByRole(
         "button",
         { name: "Try again" },
-        { timeout: 10000 },
       ),
     ).toBeInTheDocument()
 

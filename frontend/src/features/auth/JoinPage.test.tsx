@@ -74,8 +74,6 @@ describe("JoinPage", () => {
     expect(
       await screen.findByText(
         "Use letters, digits, underscore, dot, or hyphen.",
-        {},
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(
@@ -97,7 +95,6 @@ describe("JoinPage", () => {
       await screen.findByRole(
         "heading",
         { name: "Welcome back." },
-        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/login")

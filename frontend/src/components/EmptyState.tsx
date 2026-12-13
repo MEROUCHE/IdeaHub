@@ -1,15 +1,17 @@
 import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 
 interface EmptyStateProps {
   title: string
   description?: string
   action?: ReactNode
   illustration?: ReactNode
+  className?: string
 }
 
-function EmptyState({ title, description, action, illustration }: EmptyStateProps) {
+function EmptyState({ title, description, action, illustration, className }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[14px] border border-dashed border-ink bg-card px-6 py-12 text-center">
+    <div className={cn("flex flex-col items-center gap-3 rounded-[14px] border border-dashed border-ink bg-card px-6 py-12 text-center", className)}>
       {illustration}
       <h2 className="font-serif text-2xl font-bold text-ink">{title}</h2>
       {description ? (
