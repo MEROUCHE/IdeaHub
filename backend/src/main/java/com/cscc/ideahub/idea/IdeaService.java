@@ -98,8 +98,8 @@ public class IdeaService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<AdminIdeaSummary> getAdminIdeas(IdeaStatus status, Pageable pageable) {
-        return ideaRepository.findAdminIdeas(status, pageable);
+    public PageResponse<AdminIdeaSummary> getAdminIdeas(IdeaStatus status, String search, Pageable pageable) {
+        return ideaRepository.findAdminIdeas(status, search, pageable);
     }
 
     @Transactional

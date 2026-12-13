@@ -4,6 +4,7 @@ import com.cscc.ideahub.common.PageResponse;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -146,8 +147,20 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
     }
 
     @Override
-    public PageResponse<AdminIdeaSummary> findAdminIdeas(IdeaStatus status, Pageable pageable) {
-        String where = " WHERE i.status = :status";
+    public PageResponse<AdminIdeaSummary> findAdminIdeas(IdeaStatus status, String search, Pageable pageable) {
+        String searchPattern = toSearchPattern(search);
+
+        List<String> conditions = new ArrayList<>();
+        if (status != null) {
+            conditions.add("i.status = :status");
+        }
+        if (searchPattern != null) {
+            conditions.add("(i.title ILIKE :pattern ESCAPE '\\'"
+                    + " OR u.username ILIKE :pattern ESCAPE '\\'"
+                    + " OR u.fullName ILIKE :pattern ESCAPE '\\')");
+        }
+        String where = conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
+
         String orderBy = status == IdeaStatus.PENDING
                 ? " ORDER BY i.createdAt ASC, i.id ASC"
                 : " ORDER BY i.updatedAt DESC, i.id DESC";
@@ -175,7 +188,12 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                 """ + where + orderBy;
 
         TypedQuery<AdminRow> dataQuery = entityManager.createQuery(selectJpql, AdminRow.class);
-        dataQuery.setParameter("status", status);
+        if (status != null) {
+            dataQuery.setParameter("status", status);
+        }
+        if (searchPattern != null) {
+            dataQuery.setParameter("pattern", searchPattern);
+        }
         dataQuery.setFirstResult((int) pageable.getOffset());
         dataQuery.setMaxResults(pageable.getPageSize());
 
@@ -196,8 +214,14 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                 ))
                 .toList();
 
-        TypedQuery<Long> countQuery = entityManager.createQuery("SELECT COUNT(i) FROM Idea i" + where, Long.class);
-        countQuery.setParameter("status", status);
+        TypedQuery<Long> countQuery = entityManager.createQuery(
+                "SELECT COUNT(i) FROM Idea i JOIN i.user u" + where, Long.class);
+        if (status != null) {
+            countQuery.setParameter("status", status);
+        }
+        if (searchPattern != null) {
+            countQuery.setParameter("pattern", searchPattern);
+        }
         long totalElements = countQuery.getSingleResult();
         int totalPages = totalElements == 0 ? 0 : (int) Math.ceil((double) totalElements / pageable.getPageSize());
 

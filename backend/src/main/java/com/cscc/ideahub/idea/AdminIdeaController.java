@@ -4,6 +4,7 @@ import com.cscc.ideahub.common.PageResponse;
 import com.cscc.ideahub.common.PaginationValidator;
 import com.cscc.ideahub.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,15 +32,26 @@ public class AdminIdeaController {
     }
 
     @GetMapping
-    @Operation(summary = "List ideas by status for moderation")
-    @ApiResponse(responseCode = "403", description = "Admin access required")
+    @Operation(
+            summary = "List ideas by status for moderation",
+            description = "Filters by status (case-insensitive) and optionally searches title, author username, "
+                    + "or author full name."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "400", description = "Invalid status or pagination parameters"),
+            @ApiResponse(responseCode = "403", description = "Admin access required")
+    })
     public PageResponse<AdminIdeaSummary> getIdeas(
-            @RequestParam(defaultValue = "PENDING") IdeaStatus status,
+            @Parameter(description = "PENDING, APPROVED, REJECTED, ARCHIVED, or ALL (case-insensitive)")
+            @RequestParam(defaultValue = "PENDING") String status,
+            @Parameter(description = "Case-insensitive search over title, author username, and author full name")
+            @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
+        AdminIdeaStatusFilter filter = AdminIdeaStatusFilter.parse(status);
         Pageable pageable = PaginationValidator.toPageable(page, size);
-        return ideaService.getAdminIdeas(status, pageable);
+        return ideaService.getAdminIdeas(filter.toStatus(), search, pageable);
     }
 
     @PostMapping("/{id}/approve")

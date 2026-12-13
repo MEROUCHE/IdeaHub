@@ -54,7 +54,7 @@ This file records every owner decision and implementation assumption beyond or c
   - `popular`: vote count `DESC`, then `publishedAt DESC, id DESC`.
 - **Feed search/category**: `search` is trimmed; blank values are ignored; matching is case-insensitive against title or description with `%` and `_` escaped. `category` is an exact enum match.
 - **`GET /me/ideas`**: Returns all statuses (including `ARCHIVED`) when `status` is omitted, sorted by `createdAt DESC, id DESC`.
-- **`GET /admin/ideas`**: `PENDING` ideas are sorted by `createdAt ASC, id ASC` (oldest first); all other statuses are sorted by `updatedAt DESC, id DESC`.
+- **`GET /admin/ideas`**: `status` accepts `PENDING`, `APPROVED`, `REJECTED`, `ARCHIVED`, or `ALL` (case-insensitive; default `PENDING`). `PENDING` ideas are sorted by `createdAt ASC, id ASC` (oldest first); all other values, including `ALL`, are sorted by `updatedAt DESC, id DESC`. The optional `search` parameter is trimmed, blank values are ignored, and matching is case-insensitive against the idea title, author username, or author full name, with `%` and `_` escaped to match literally; it combines with `status`.
 - **Comments**: Returned oldest first (`createdAt ASC, id ASC`) and paginated with the shared rules.
 - **Excerpt calculation (`IdeaSummary.excerpt`)**: First 200 characters of the trimmed description; if the trimmed description exceeds 200 characters, truncate to 200 characters and append ASCII `"..."`.
 - **`PUT /profile`**: `username` is required; `fullName`, `bio`, and `avatarUrl` are optional. Sending `null` or a blank string clears `fullName`, `bio`, or `avatarUrl`. `avatarUrl`, when non-empty, must be a valid `https://` URL of at most 500 characters.

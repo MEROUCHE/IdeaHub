@@ -21,6 +21,7 @@ public interface IdeaQueryRepository {
 
     PageResponse<AdminIdeaSummary> findAdminIdeas(
             IdeaStatus status,
+            String search,
             Pageable pageable
     );
 
