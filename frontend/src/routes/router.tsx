@@ -1,0 +1,36 @@
+import { createBrowserRouter } from "react-router"
+import AdminIdeaPage from "@/features/admin/AdminIdeaPage"
+import AdminPage from "@/features/admin/AdminPage"
+import JoinPage from "@/features/auth/JoinPage"
+import LoginPage from "@/features/auth/LoginPage"
+import EditIdeaPage from "@/features/ideas/EditIdeaPage"
+import FeedPage from "@/features/ideas/FeedPage"
+import IdeaDetailPage from "@/features/ideas/IdeaDetailPage"
+import MyIdeasPage from "@/features/ideas/MyIdeasPage"
+import ProposeIdeaPage from "@/features/ideas/ProposeIdeaPage"
+import ProfilePage from "@/features/profile/ProfilePage"
+import NotFoundPage from "@/routes/NotFoundPage"
+import RootLayout from "@/routes/RootLayout"
+
+export function createAppRouter() {
+  return createBrowserRouter([
+    {
+      element: <RootLayout />,
+      children: [
+        { path: "/", element: <FeedPage /> },
+        { path: "/ideas/new", element: <ProposeIdeaPage /> },
+        { path: "/ideas/:id", element: <IdeaDetailPage /> },
+        { path: "/login", element: <LoginPage /> },
+        { path: "/join", element: <JoinPage /> },
+        { path: "/profile", element: <ProfilePage /> },
+        { path: "/my-ideas", element: <MyIdeasPage /> },
+        { path: "/my-ideas/:id/edit", element: <EditIdeaPage /> },
+        { path: "/admin", element: <AdminPage /> },
+        { path: "/admin/ideas/:id", element: <AdminIdeaPage /> },
+        { path: "*", element: <NotFoundPage /> },
+      ],
+    },
+  ])
+}
+
+export const router = createAppRouter()

@@ -1,0 +1,91 @@
+export interface ProblemDetail {
+  status: number
+  title: string
+  detail: string
+  errors?: Record<string, string>
+}
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly title: string
+  readonly detail: string
+  readonly errors?: Record<string, string>
+
+  constructor(problem: ProblemDetail) {
+    super(problem.detail || problem.title || "Request failed")
+    this.name = "ApiError"
+    this.status = problem.status
+    this.title = problem.title
+    this.detail = problem.detail
+    this.errors = problem.errors
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null
+}
+
+function parseProblem(value: unknown, fallbackStatus: number): ProblemDetail {
+  if (!isRecord(value)) {
+    return { status: fallbackStatus, title: "", detail: "" }
+  }
+  const errors: Record<string, string> = {}
+  if (isRecord(value.errors)) {
+    for (const [field, message] of Object.entries(value.errors)) {
+      if (typeof message === "string") {
+        errors[field] = message
+      }
+    }
+  }
+  return {
+    status: typeof value.status === "number" ? value.status : fallbackStatus,
+    title: typeof value.title === "string" ? value.title : "",
+    detail: typeof value.detail === "string" ? value.detail : "",
+    errors: Object.keys(errors).length > 0 ? errors : undefined,
+  }
+}
+
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const hasBody = body !== undefined
+  const response = await fetch(`/api${path}`, {
+    method,
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
+    },
+    body: hasBody ? JSON.stringify(body) : undefined,
+  })
+
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  const data: unknown = await response.json().catch(() => undefined)
+
+  if (!response.ok) {
+    throw new ApiError(parseProblem(data, response.status))
+  }
+
+  return data as T
+}
+
+export function get<T>(path: string): Promise<T> {
+  return request<T>("GET", path)
+}
+
+export function post<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>("POST", path, body)
+}
+
+export function put<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>("PUT", path, body)
+}
+
+export function del<T>(path: string): Promise<T> {
+  return request<T>("DELETE", path)
+}
