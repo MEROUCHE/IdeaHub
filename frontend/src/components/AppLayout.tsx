@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from "react-router"
 import Footer from "@/components/Footer"
 import Header from "@/components/Header"
+import ScrollToTop from "@/components/ScrollToTop"
 import { useCurrentUser } from "@/features/auth/useCurrentUser"
 import { useLogout } from "@/features/auth/useLogout"
 
@@ -19,8 +20,13 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-svh flex-col bg-cream">
+      <ScrollToTop />
       <Header user={user} loading={isLoading} onSignOut={handleSignOut} />
-      <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-10 outline-none"
+      >
         <Outlet />
       </main>
       <Footer />

@@ -14,11 +14,13 @@ import StyleGuidePage from "@/features/styleguide/StyleGuidePage"
 import GuestOnly from "@/routes/GuestOnly"
 import NotFoundPage from "@/routes/NotFoundPage"
 import RequireAdmin from "@/routes/RequireAdmin"
+import RouteErrorPage from "@/routes/RouteErrorPage"
 import RequireAuth from "@/routes/RequireAuth"
 
 export const appRoutes: RouteObject[] = [
   {
     element: <AppLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       { path: "/", element: <FeedPage /> },
       { path: "/ideas/:id", element: <IdeaDetailPage /> },
