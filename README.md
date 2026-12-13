@@ -1,0 +1,104 @@
+# IdeaHub
+
+IdeaHub is a community idea platform for the CSCC Tech Department: members
+propose ideas, an admin (the owner) reviews and publishes them, and members
+vote and comment. The backend is a Spring Boot REST API
+(`backend/`, context path `/api`) backed by PostgreSQL; the frontend is a
+React + TypeScript single-page app (`frontend/`) served by nginx, which also
+proxies `/api` to the backend.
+
+## Run everything
+
+1. Copy `.env.example` to `.env` and fill in real values (especially
+   `JWT_SECRET`, `DB_PASSWORD`, `ADMIN_PASSWORD`).
+2. From the repository root:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+That one command builds and starts the database, the backend and the
+frontend. Stop with `docker compose down` (add `-v` to also delete the
+database volume).
+
+## URLs
+
+| URL                                        | What                                       |
+| ------------------------------------------ | ------------------------------------------ |
+| http://localhost:8082                      | Frontend (nginx, serves the built SPA)     |
+| http://localhost:8082/api/swagger-ui.html  | API docs through the frontend proxy        |
+| http://localhost:8082/api                  | API base through the proxy (same origin)   |
+| http://localhost:8080/api                  | Backend directly (published for development) |
+| http://localhost:8080/api/swagger-ui.html  | API docs on the backend directly           |
+
+## Environment variables
+
+All variables live in the root `.env` file (see `.env.example` for the
+template — never commit the real `.env`):
+
+| Variable                  | Meaning                                                        |
+| ------------------------- | -------------------------------------------------------------- |
+| `DB_NAME`                 | PostgreSQL database name                                       |
+| `DB_USER`                 | PostgreSQL user                                                |
+| `DB_PASSWORD`             | PostgreSQL password                                            |
+| `JWT_SECRET`              | HMAC secret for auth tokens (use a long random string)         |
+| `JWT_EXPIRATION_MINUTES`  | Auth cookie/token lifetime in minutes (default 1440)           |
+| `COOKIE_SECURE`           | `true` marks the auth cookie `Secure` (HTTPS only)             |
+| `ADMIN_USERNAME`          | Username of the initial admin (seeded when no admin exists)    |
+| `ADMIN_EMAIL`             | Email of the initial admin                                     |
+| `ADMIN_PASSWORD`          | Password of the initial admin                                  |
+| `FRONTEND_PORT`           | Host port for the frontend service (default 8082)              |
+
+## Demo data and smoke tests
+
+Two PowerShell scripts in `scripts/` exercise the API over HTTP. Pass the
+frontend base URL so requests go through the nginx proxy:
+
+Seed demo members, ideas, votes and comments (run once; it stops if the feed
+already has ideas unless you add `-Force`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\seed-demo.ps1 -Base http://localhost:8082/api -AdminUser admin -AdminPass "your-admin-password"
+```
+
+Run the end-to-end API smoke test (creates fresh users/ideas each run, so it
+can be repeated):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\smoke-test.ps1 -Base http://localhost:8082/api -AdminUser admin -AdminPass "your-admin-password"
+```
+
+## Running the tests
+
+Backend (from `backend/`; Docker must be running for Testcontainers):
+
+```powershell
+./mvnw verify
+```
+
+Frontend (from `frontend/`):
+
+```powershell
+npm test        # Vitest suite (jsdom + MSW)
+npm run lint    # oxlint
+npm run build   # type-check + production build
+```
+
+For frontend-only development without Docker, run the backend (see
+`backend/README.md`) plus `npm run dev` in `frontend/` — Vite proxies `/api`
+to `http://localhost:8080`.
+
+## Troubleshooting
+
+- **A port is blocked or already in use** (Windows Hyper-V reserves some port
+  ranges): change `FRONTEND_PORT` in `.env` for the frontend, and/or change
+  the published host ports for the backend (`8080`) and database (`5433`) in
+  `compose.yaml`, then restart with `docker compose up -d`.
+- **Database password mistakes**: after changing `DB_PASSWORD` in `.env`, the
+  existing database volume still has the old credentials. Run
+  `docker compose down -v` to delete the volume and recreate the database
+  with the new password (this deletes all local data), then start again.
+- **Frontend returns 502 on `/api`**: the backend is probably still starting
+  or unhealthy — check `docker compose ps` and `docker compose logs backend`.
+- **Cookie not working over plain HTTP**: keep `COOKIE_SECURE=false` for
+  local HTTP development; set it to `true` only behind HTTPS.

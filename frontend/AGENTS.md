@@ -42,4 +42,4 @@ No Redux. Fonts via @fontsource.
 - Phase 5 member area (5a–5d): done
 - Phase 6 admin (all parts): done
 - Phase 7 quality (resilience, performance, accessibility, responsive, axe tests, consistency, docs): done
-- Phase 8 docker/compose wiring: not started
+- Phase 8 docker/compose wiring: done
