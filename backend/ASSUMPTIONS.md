@@ -8,6 +8,7 @@ This file records every owner decision and implementation assumption beyond or c
 - **`AuthorDto`**: Contains `id`, `username`, `fullName`, `avatarUrl`. `fullName` is `null` when the user has not set one.
 - **`AdminIdeaSummary`**: Contains `id`, `title`, `category`, `status`, `isFeatured`, `rejectionReason`, `author` (`id`, `username`, `fullName`, `avatarUrl` — no `email`), `createdAt`, `publishedAt`, `updatedAt`, `voteCount`, and `commentCount`.
 - **`AdminCommentDto`** (`GET /admin/comments`): Contains all `CommentDto` fields (`id`, `content`, `author`, `createdAt`, `updatedAt`) plus `ideaId`, `ideaTitle`, and `ideaStatus`.
+- **`AdminStatsDto`** (`GET /admin/stats`): `pendingIdeas` counts ideas with status `PENDING`; `publishedIdeas` counts ideas with status `APPROVED`; `members` counts users with role `MEMBER` (the admin account is not counted); `totalVotes` counts every row in `votes`.
 - **Vote response DTO**: `PUT /ideas/{id}/vote` and `DELETE /ideas/{id}/vote` return `{ "ideaId": ..., "voteCount": ..., "hasVoted": ... }`.
 - **Boolean JSON property names**: Serialized JSON property names are explicitly `isFeatured` and `hasVoted` (not `featured` or `voted`).
 - **No sensitive fields in responses**: DTOs never expose `passwordHash`. `email` is only returned for the caller's own user/profile; author DTOs expose `id`, `username`, `fullName`, and `avatarUrl` only.

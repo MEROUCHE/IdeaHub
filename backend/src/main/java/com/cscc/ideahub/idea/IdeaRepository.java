@@ -9,4 +9,6 @@ public interface IdeaRepository extends JpaRepository<Idea, Long>, IdeaQueryRepo
 
     @EntityGraph(attributePaths = "user")   // use your field name for the author
     Optional<Idea> findWithUserById(Long id);
+
+    long countByStatus(IdeaStatus status);
 }

@@ -31,7 +31,8 @@ class OpenApiIntegrationTest extends AbstractIntegrationTest {
             "/admin/ideas/{id}/pin",
             "/admin/ideas/{id}/unpin",
             "/admin/ideas/{id}/archive",
-            "/admin/comments"
+            "/admin/comments",
+            "/admin/stats"
     );
 
     @Test
