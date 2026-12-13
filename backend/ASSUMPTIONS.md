@@ -5,11 +5,12 @@ This file records every owner decision and implementation assumption beyond or c
 ## 1. DTOs & JSON Serialization
 
 - **`ProfileDto`**: Contains all `UserDto` fields (`id`, `username`, `email`, `fullName`, `role`, `avatarUrl`) plus `bio` and `createdAt`.
-- **`AdminIdeaSummary`**: Contains `id`, `title`, `category`, `status`, `isFeatured`, `rejectionReason`, `author` (`id`, `username`, `avatarUrl` — no `email`), `createdAt`, `publishedAt`, `updatedAt`, `voteCount`, and `commentCount`.
+- **`AuthorDto`**: Contains `id`, `username`, `fullName`, `avatarUrl`. `fullName` is `null` when the user has not set one.
+- **`AdminIdeaSummary`**: Contains `id`, `title`, `category`, `status`, `isFeatured`, `rejectionReason`, `author` (`id`, `username`, `fullName`, `avatarUrl` — no `email`), `createdAt`, `publishedAt`, `updatedAt`, `voteCount`, and `commentCount`.
 - **`AdminCommentDto`** (`GET /admin/comments`): Contains all `CommentDto` fields (`id`, `content`, `author`, `createdAt`, `updatedAt`) plus `ideaId`, `ideaTitle`, and `ideaStatus`.
 - **Vote response DTO**: `PUT /ideas/{id}/vote` and `DELETE /ideas/{id}/vote` return `{ "ideaId": ..., "voteCount": ..., "hasVoted": ... }`.
 - **Boolean JSON property names**: Serialized JSON property names are explicitly `isFeatured` and `hasVoted` (not `featured` or `voted`).
-- **No sensitive fields in responses**: DTOs never expose `passwordHash`. `email` is only returned for the caller's own user/profile; author DTOs expose `id`, `username`, and `avatarUrl` only.
+- **No sensitive fields in responses**: DTOs never expose `passwordHash`. `email` is only returned for the caller's own user/profile; author DTOs expose `id`, `username`, `fullName`, and `avatarUrl` only.
 - **Page responses**: `{ content, page, size, totalElements, totalPages }`.
 - **Errors**: RFC 7807 `ProblemDetail` with `status`, `title`, `detail`; validation errors add an `errors` object mapping fields to messages.
 

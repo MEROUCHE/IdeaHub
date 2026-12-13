@@ -100,7 +100,7 @@ public class CommentService {
         return new CommentDto(
                 comment.getId(),
                 comment.getContent(),
-                new AuthorDto(author.getId(), author.getUsername(), author.getAvatarUrl()),
+                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), author.getAvatarUrl()),
                 comment.getCreatedAt(),
                 comment.getUpdatedAt()
         );
@@ -112,7 +112,7 @@ public class CommentService {
         return new AdminCommentDto(
                 comment.getId(),
                 comment.getContent(),
-                new AuthorDto(author.getId(), author.getUsername(), author.getAvatarUrl()),
+                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), author.getAvatarUrl()),
                 idea.getId(),
                 idea.getTitle(),
                 idea.getStatus(),
