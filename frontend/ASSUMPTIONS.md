@@ -46,3 +46,7 @@
 ## Step 4c
 
 - The idea detail screen has no mockup, so it reuses only shared components and tokens: a "Back to feed" link above one large card (lavender when featured, white otherwise, following the feed card colors), with the pinned label as a lime mono pill next to the category tag, the author row swapping the date for a `StatusBadge` on non-approved ideas, vote + comment count under the author row, the description as plain wrapped text at a readable measure, the owner/admin actions as a button row under the description, a bordered rejection-reason notice inside the card, and a separate Discussion card below it. The loading skeleton mirrors this shape.
+
+## Step 4d
+
+- The discussion section has no mockup, so it reuses only shared components and tokens: one white card (same shell as the placeholder it replaced) containing a serif "Discussion" heading with a mono comment count, a divided comment list (small avatar, name, date, lavender "Edited" pill, plain wrapped text, quiet Edit/Delete text buttons), a full-width outlined "Load more comments" button, and the add form or login/status note in a separated area below the list; comment counts on the detail card and feed cards update through the shared idea cache (+1/-1 on add/delete, invalidated list on edit).

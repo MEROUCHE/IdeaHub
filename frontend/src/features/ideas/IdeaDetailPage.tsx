@@ -13,6 +13,7 @@ import StatusBadge from "@/components/StatusBadge"
 import VoteButton from "@/components/VoteButton"
 import { Button } from "@/components/ui/button"
 import { useCurrentUser } from "@/features/auth/useCurrentUser"
+import DiscussionCard from "@/features/comments/DiscussionCard"
 import IdeaDetailSkeleton from "@/features/ideas/IdeaDetailSkeleton"
 import { viewerIdFromUser } from "@/features/ideas/keys"
 import { useIdea } from "@/features/ideas/useIdea"
@@ -170,15 +171,11 @@ function IdeaDetailPage() {
         ) : null}
       </article>
 
-      <section className="mt-6 rounded-[14px] border border-ink bg-card p-6 shadow-hard sm:p-8">
-        <h2 className="font-serif text-2xl font-bold text-ink">Discussion</h2>
-        <p className="mt-1 font-mono text-sm text-ink/70">
-          {commentCount} comments
-        </p>
-        <p className="mt-4 text-ink/70">
-          Comments are coming in the next step.
-        </p>
-      </section>
+      <DiscussionCard
+        ideaId={ideaId}
+        status={status}
+        commentCount={commentCount}
+      />
     </div>
   )
 }

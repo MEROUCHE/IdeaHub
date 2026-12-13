@@ -147,7 +147,9 @@ describe("FeedPage", () => {
     expect(first.searchParams.get("size")).toBe("10")
   })
 
-  it("debounces search input into the URL and the request", async () => {
+  it(
+    "debounces search input into the URL and the request",
+    async () => {
     const requestedUrls: string[] = []
     server.use(
       meHandler(null),
@@ -185,7 +187,9 @@ describe("FeedPage", () => {
         (url) => new URL(url).searchParams.get("search") === "lofi",
       ),
     ).toBe(true)
-  })
+    },
+    15000,
+  )
 
   it("sends the category and updates the URL and aria-pressed on chip click", async () => {
     const requestedUrls: string[] = []

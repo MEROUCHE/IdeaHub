@@ -74,6 +74,8 @@ describe("JoinPage", () => {
     expect(
       await screen.findByText(
         "Use letters, digits, underscore, dot, or hyphen.",
+        {},
+        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(

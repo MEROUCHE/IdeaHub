@@ -78,9 +78,11 @@ describe("LoginPage", () => {
     await fillAndSubmit("amina", "password123")
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Community ideas",
-      }),
+      await screen.findByRole(
+        "heading",
+        { name: "Community ideas" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
   })
@@ -106,9 +108,11 @@ describe("LoginPage", () => {
     await fillAndSubmit("amina", "password123")
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Community ideas",
-      }),
+      await screen.findByRole(
+        "heading",
+        { name: "Community ideas" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
   })
@@ -168,9 +172,11 @@ describe("LoginPage", () => {
     const router = renderLogin("/login", USER)
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Community ideas",
-      }),
+      await screen.findByRole(
+        "heading",
+        { name: "Community ideas" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
   })

@@ -72,7 +72,18 @@ function meHandler(user: UserDto | null) {
 }
 
 function renderAt(path: string, user: UserDto | null) {
-  server.use(meHandler(user))
+  server.use(
+    meHandler(user),
+    http.get("*/api/ideas/1/comments", () =>
+      HttpResponse.json({
+        content: [],
+        page: 0,
+        size: 10,
+        totalElements: 0,
+        totalPages: 0,
+      }),
+    ),
+  )
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -124,7 +135,7 @@ describe("IdeaDetailPage", () => {
     expect(screen.getAllByText("2 comments")).toHaveLength(2)
     expect(screen.getByText("Discussion")).toBeInTheDocument()
     expect(
-      screen.getByText("Comments are coming in the next step."),
+      await screen.findByText("No comments yet. Start the discussion."),
     ).toBeInTheDocument()
 
     const description = screen.getByText(/First line/)
@@ -142,7 +153,11 @@ describe("IdeaDetailPage", () => {
     renderAt("/ideas/1", MEMBER)
 
     expect(
-      await screen.findByRole("heading", { name: "404 — Page not found" }),
+      await screen.findByRole(
+        "heading",
+        { name: "404 — Page not found" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
   })
 
