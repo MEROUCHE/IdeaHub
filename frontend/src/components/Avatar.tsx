@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -17,6 +18,9 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
 }
 
 function Avatar({ name, avatarUrl, size = "md", className }: AvatarProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = Boolean(avatarUrl) && failedUrl !== avatarUrl
+
   return (
     <span
       className={cn(
@@ -25,8 +29,13 @@ function Avatar({ name, avatarUrl, size = "md", className }: AvatarProps) {
         className,
       )}
     >
-      {avatarUrl ? (
-        <img src={avatarUrl} alt="" className="size-full object-cover" />
+      {showImage ? (
+        <img
+          src={avatarUrl ?? undefined}
+          alt=""
+          className="size-full object-cover"
+          onError={() => setFailedUrl(avatarUrl ?? null)}
+        />
       ) : (
         initials(name)
       )}

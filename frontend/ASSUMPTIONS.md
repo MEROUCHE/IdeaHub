@@ -50,3 +50,7 @@
 ## Step 4d
 
 - The discussion section has no mockup, so it reuses only shared components and tokens: one white card (same shell as the placeholder it replaced) containing a serif "Discussion" heading with a mono comment count, a divided comment list (small avatar, name, date, lavender "Edited" pill, plain wrapped text, quiet Edit/Delete text buttons), a full-width outlined "Load more comments" button, and the add form or login/status note in a separated area below the list; comment counts on the detail card and feed cards update through the shared idea cache (+1/-1 on add/delete, invalidated list on edit).
+
+## Step 5b
+
+- Profile saving writes the returned profile into the profile cache, copies username/fullName/avatarUrl into the `authKeys.me` cache (so the header updates without a reload), and invalidates the idea and comment query roots because cached author names are stale. The shared username Zod rule now lives in `usernameSchema` in the auth schemas and is reused by the profile schema.

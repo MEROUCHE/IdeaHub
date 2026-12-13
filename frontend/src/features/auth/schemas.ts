@@ -5,16 +5,18 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password."),
 })
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .min(3, "Username must be at least 3 characters.")
+  .max(30, "Username must be at most 30 characters.")
+  .regex(
+    /^[A-Za-z0-9_.-]+$/,
+    "Use letters, digits, underscore, dot, or hyphen.",
+  )
+
 export const registerSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, "Username must be at least 3 characters.")
-    .max(30, "Username must be at most 30 characters.")
-    .regex(
-      /^[A-Za-z0-9_.-]+$/,
-      "Use letters, digits, underscore, dot, or hyphen.",
-    ),
+  username: usernameSchema,
   email: z.string().trim().email("Enter a valid email address."),
   password: z
     .string()
