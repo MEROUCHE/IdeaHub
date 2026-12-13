@@ -80,7 +80,7 @@ describe("AppLayout", () => {
     expect(await screen.findByRole("banner")).toBeInTheDocument()
     expect(
       screen.getByRole("heading", {
-        name: "Proposals from the CSCC community.",
+        name: "Community ideas",
       }),
     ).toBeInTheDocument()
     expect(screen.getByRole("contentinfo")).toBeInTheDocument()

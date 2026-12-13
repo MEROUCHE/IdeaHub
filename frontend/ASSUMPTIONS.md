@@ -34,3 +34,8 @@
 ## Step 3b
 
 - The global 401 handler clears `authKeys.me`, toasts once via a fixed sonner id, and navigates to `/login?next=...` through the exported router instance; it skips the navigation when already on `/login` (the unit tests pass a memory router to `installSessionHandlers` instead of the browser singleton).
+
+## Step 4a
+
+- The feed mockup crops the page heading, showing only the subtitle "Proposals from the CSCC community."; the page uses a serif "Community ideas" heading with that subtitle below it.
+- `IdeaCard` vote buttons on the feed are unwired in this step (`onToggleVote` is a no-op); voting is implemented in step 4b.

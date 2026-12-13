@@ -36,7 +36,7 @@ describe("router", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Proposals from the CSCC community.",
+        name: "Community ideas",
       }),
     ).toBeInTheDocument()
   })

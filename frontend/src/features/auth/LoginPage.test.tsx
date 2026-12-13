@@ -79,7 +79,7 @@ describe("LoginPage", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Proposals from the CSCC community.",
+        name: "Community ideas",
       }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
@@ -107,7 +107,7 @@ describe("LoginPage", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Proposals from the CSCC community.",
+        name: "Community ideas",
       }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
@@ -169,7 +169,7 @@ describe("LoginPage", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Proposals from the CSCC community.",
+        name: "Community ideas",
       }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
