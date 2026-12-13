@@ -42,3 +42,7 @@
 ## Step 4b
 
 - Voting is optimistic: the toggle mutation snapshots every cached idea copy (all feed pages plus the detail entry), flips `hasVoted`/count locally, then reconciles with the server response on success and restores the snapshot on error (invalidating idea queries on 404/409). Pending idea ids are tracked in the mutation hook so a card's button shows the pending state and ignores repeat clicks; visitors are redirected to login with a toast before any request.
+
+## Step 4c
+
+- The idea detail screen has no mockup, so it reuses only shared components and tokens: a "Back to feed" link above one large card (lavender when featured, white otherwise, following the feed card colors), with the pinned label as a lime mono pill next to the category tag, the author row swapping the date for a `StatusBadge` on non-approved ideas, vote + comment count under the author row, the description as plain wrapped text at a readable measure, the owner/admin actions as a button row under the description, a bordered rejection-reason notice inside the card, and a separate Discussion card below it. The loading skeleton mirrors this shape.

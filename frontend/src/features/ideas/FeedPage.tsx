@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Link, useLocation, useNavigate } from "react-router"
-import { toast } from "sonner"
+import { Link } from "react-router"
 import EmptyState from "@/components/EmptyState"
 import ErrorState from "@/components/ErrorState"
 import IdeaCard from "@/components/IdeaCard"
@@ -13,37 +12,17 @@ import FeedToolbar from "@/features/ideas/FeedToolbar"
 import { useFeedParams } from "@/features/ideas/feedParams"
 import { viewerIdFromUser } from "@/features/ideas/keys"
 import { useIdeasFeed } from "@/features/ideas/useIdeasFeed"
-import { useToggleVote } from "@/features/ideas/useToggleVote"
+import { useVoteAction } from "@/features/ideas/useVoteAction"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
 function FeedPage() {
   useDocumentTitle("IdeaHub")
 
   const { params, apiParams, setParams, clearFilters } = useFeedParams()
-  const { user, isLoading: userLoading } = useCurrentUser()
+  const { user } = useCurrentUser()
   const viewerId = viewerIdFromUser(user)
   const feed = useIdeasFeed(viewerId, apiParams)
-  const toggleVote = useToggleVote()
-  const navigate = useNavigate()
-  const location = useLocation()
-
-  const handleToggleVote = (ideaId: number, hasVoted: boolean) => {
-    if (userLoading) {
-      return
-    }
-    if (!user) {
-      toast.error("Log in to vote.")
-      const next = encodeURIComponent(
-        `${location.pathname}${location.search}`,
-      )
-      void navigate(`/login?next=${next}`)
-      return
-    }
-    if (toggleVote.pendingIds.has(ideaId)) {
-      return
-    }
-    toggleVote.mutate({ ideaId, hasVoted })
-  }
+  const { handleToggleVote, isVotePending } = useVoteAction()
 
   const listRef = useRef<HTMLDivElement>(null)
   const isFirstRender = useRef(true)
@@ -131,7 +110,7 @@ function FeedPage() {
                 <IdeaCard
                   key={idea.id ?? index}
                   idea={idea}
-                  votePending={toggleVote.pendingIds.has(idea.id ?? -1)}
+                  votePending={isVotePending(idea.id ?? -1)}
                   onToggleVote={handleToggleVote}
                 />
               ))}
