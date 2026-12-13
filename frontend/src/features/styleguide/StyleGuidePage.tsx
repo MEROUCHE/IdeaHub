@@ -10,6 +10,7 @@ import {
   PencilPaperIllustration,
   PlusCardIllustration,
 } from "@/components/illustrations"
+import IdeaCardShowcase from "@/features/styleguide/IdeaCardShowcase"
 import PageHero from "@/components/PageHero"
 import StatusBadge from "@/components/StatusBadge"
 import { CATEGORIES } from "@/lib/categories"
@@ -156,6 +157,13 @@ function StyleGuidePage() {
             tone="lavender"
             illustration={<BoxesIllustration className="w-44" />}
           />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">IDEA CARD</h2>
+        <div className="mt-4">
+          <IdeaCardShowcase />
         </div>
       </section>
 

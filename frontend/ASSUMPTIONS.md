@@ -20,3 +20,8 @@
 - The brand purple accent is the `--brand` theme token (`#5e3090`, sampled from the mockups), exposed as `text-brand`/`bg-brand`; the Header wordmark no longer uses Tailwind `violet-800`.
 - `Category` is derived from the regenerated schema (`IdeaSummary.category`) and `displayName` accepts the generated `AuthorDto` shape (with nullable `fullName`/`username`, as returned by the backend).
 - `useCurrentUser` (`src/features/auth/useCurrentUser.ts`) is a temporary stub returning `{ user: null }`, and `AppLayout` passes a no-op `onSignOut` to the Header; both are replaced in Phase 3 (auth).
+
+## Step 2e
+
+- Non-featured idea cards use the white card background (`bg-card`, sampled `#FEFDF9`): the mockups show white cards on the cream page, with featured ideas highlighted in lavender (plus the lime pinned strip).
+- IdeaCard titles use the stretched-link pattern (`after:absolute after:inset-0` on the title link, vote column at `z-10`), so the whole card navigates while the vote button stays separately clickable and focusable.
