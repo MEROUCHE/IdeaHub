@@ -54,3 +54,7 @@
 ## Step 5b
 
 - Profile saving writes the returned profile into the profile cache, copies username/fullName/avatarUrl into the `authKeys.me` cache (so the header updates without a reload), and invalidates the idea and comment query roots because cached author names are stale. The shared username Zod rule now lives in `usernameSchema` in the auth schemas and is reused by the profile schema.
+
+## Step 5c
+
+- The my-ideas screen has no mockup, so it reuses only shared components and tokens: a lavender hero (with the primary "Propose an idea" button in the hero badge slot), status filter pills mirroring the feed category chips, white idea cards with the category tag and status badge on the top row, a mono meta line (submitted/published dates, vote and comment counts), the rejection-reason notice box reused from the detail page, and a bottom actions row separated by a divider (outlined View/Edit links, a quiet danger Withdraw text button, and the approved-edit review hint inline). Withdraw confirmation reuses `ConfirmDialog` and closes only on success.

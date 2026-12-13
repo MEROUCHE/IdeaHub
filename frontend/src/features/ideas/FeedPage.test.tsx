@@ -422,7 +422,7 @@ describe("FeedPage", () => {
         HttpResponse.json(pageResponse([makeIdea()])),
       ),
       http.put("*/api/ideas/1/vote", async () => {
-        await delay(120)
+        await delay(400)
         return HttpResponse.json({ ideaId: 1, voteCount: 42, hasVoted: true })
       }),
     )
