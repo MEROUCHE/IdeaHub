@@ -283,6 +283,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get moderation and platform counts */
+        get: operations["getStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/ideas": {
         parameters: {
             query?: never;
@@ -290,7 +307,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List ideas by status for moderation */
+        /**
+         * List ideas by status for moderation
+         * @description Filters by status (case-insensitive) and optionally searches title, author username, or author full name.
+         */
         get: operations["getIdeas"];
         put?: never;
         post?: never;
@@ -344,12 +364,13 @@ export interface components {
             title: string;
             description: string;
             /** @enum {string} */
-            category: "PROJECT" | "EVENT" | "IMPROVEMENT" | "OTHER";
+            category: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
         };
         AuthorDto: {
             /** Format: int64 */
             id?: number;
             username?: string;
+            fullName?: string;
             avatarUrl?: string;
         };
         IdeaDetail: {
@@ -359,7 +380,7 @@ export interface components {
             excerpt?: string;
             description?: string;
             /** @enum {string} */
-            category?: "PROJECT" | "EVENT" | "IMPROVEMENT" | "OTHER";
+            category?: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
             /** @enum {string} */
             status?: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
             author?: components["schemas"]["AuthorDto"];
@@ -426,7 +447,7 @@ export interface components {
             id?: number;
             title?: string;
             /** @enum {string} */
-            category?: "PROJECT" | "EVENT" | "IMPROVEMENT" | "OTHER";
+            category?: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
             /** @enum {string} */
             status?: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
             rejectionReason?: string;
@@ -456,7 +477,7 @@ export interface components {
             title?: string;
             excerpt?: string;
             /** @enum {string} */
-            category?: "PROJECT" | "EVENT" | "IMPROVEMENT" | "OTHER";
+            category?: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
             author?: components["schemas"]["AuthorDto"];
             /** Format: date-time */
             publishedAt?: string;
@@ -489,12 +510,22 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        AdminStatsDto: {
+            /** Format: int64 */
+            pendingIdeas?: number;
+            /** Format: int64 */
+            publishedIdeas?: number;
+            /** Format: int64 */
+            members?: number;
+            /** Format: int64 */
+            totalVotes?: number;
+        };
         AdminIdeaSummary: {
             /** Format: int64 */
             id?: number;
             title?: string;
             /** @enum {string} */
-            category?: "PROJECT" | "EVENT" | "IMPROVEMENT" | "OTHER";
+            category?: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
             /** @enum {string} */
             status?: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
             isFeatured?: boolean;
@@ -836,7 +867,7 @@ export interface operations {
         parameters: {
             query?: {
                 search?: string;
-                category?: "PROJECT" | "EVENT" | "IMPROVEMENT" | "OTHER";
+                category?: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
                 sort?: string;
                 page?: number;
                 size?: number;
@@ -1020,8 +1051,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1265,10 +1296,42 @@ export interface operations {
             };
         };
     };
+    getStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminStatsDto"];
+                };
+            };
+            /** @description Admin access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminStatsDto"];
+                };
+            };
+        };
+    };
     getIdeas: {
         parameters: {
             query?: {
-                status?: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                /** @description PENDING, APPROVED, REJECTED, ARCHIVED, or ALL (case-insensitive) */
+                status?: string;
+                /** @description Case-insensitive search over title, author username, and author full name */
+                search?: string;
                 page?: number;
                 size?: number;
             };
@@ -1278,6 +1341,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Invalid status or pagination parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseAdminIdeaSummary"];
+                };
+            };
             /** @description Admin access required */
             403: {
                 headers: {

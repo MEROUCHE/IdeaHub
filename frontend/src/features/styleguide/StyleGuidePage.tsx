@@ -1,5 +1,6 @@
 import Avatar from "@/components/Avatar"
 import CategoryTag from "@/components/CategoryTag"
+import Header from "@/components/Header"
 import PageHero from "@/components/PageHero"
 import StatusBadge from "@/components/StatusBadge"
 import { CATEGORIES } from "@/lib/categories"
@@ -75,6 +76,40 @@ function StyleGuidePage() {
               </span>
             }
           />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">HEADER</h2>
+        <div className="mt-4 space-y-4">
+          <div>
+            <p className="mb-2 font-mono text-xs text-ink/70">VISITOR</p>
+            <Header user={null} onSignOut={() => undefined} />
+          </div>
+          <div>
+            <p className="mb-2 font-mono text-xs text-ink/70">MEMBER</p>
+            <Header
+              user={{
+                username: "mehdi",
+                fullName: "Bouchachi Mehdi",
+                avatarUrl: null,
+                role: "MEMBER",
+              }}
+              onSignOut={() => undefined}
+            />
+          </div>
+          <div>
+            <p className="mb-2 font-mono text-xs text-ink/70">ADMIN</p>
+            <Header
+              user={{
+                username: "ideahub-owner",
+                fullName: null,
+                avatarUrl: null,
+                role: "ADMIN",
+              }}
+              onSignOut={() => undefined}
+            />
+          </div>
         </div>
       </section>
     </main>
