@@ -9,6 +9,9 @@ export function viewerIdFromUser(
 }
 
 export const ideaKeys = {
+  root: ["ideas"] as const,
+  detail: (viewerId: ViewerId, ideaId: number) =>
+    ["ideas", "detail", viewerId, ideaId] as const,
   list: (viewerId: ViewerId, params: FeedApiParams) =>
     [
       "ideas",

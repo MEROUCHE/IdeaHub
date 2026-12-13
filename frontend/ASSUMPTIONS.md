@@ -38,4 +38,7 @@
 ## Step 4a
 
 - The feed mockup crops the page heading, showing only the subtitle "Proposals from the CSCC community."; the page uses a serif "Community ideas" heading with that subtitle below it.
-- `IdeaCard` vote buttons on the feed are unwired in this step (`onToggleVote` is a no-op); voting is implemented in step 4b.
+
+## Step 4b
+
+- Voting is optimistic: the toggle mutation snapshots every cached idea copy (all feed pages plus the detail entry), flips `hasVoted`/count locally, then reconciles with the server response on success and restores the snapshot on error (invalidating idea queries on 404/409). Pending idea ids are tracked in the mutation hook so a card's button shows the pending state and ignores repeat clicks; visitors are redirected to login with a toast before any request.

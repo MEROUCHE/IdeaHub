@@ -11,11 +11,16 @@ import {
   createMemoryRouter,
   RouterProvider,
 } from "react-router"
+import { toast } from "sonner"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { authKeys } from "@/features/auth/keys"
 import type { UserDto } from "@/features/auth/useCurrentUser"
 import { appRoutes } from "@/routes/router"
 import { server } from "@/test/server"
+
+vi.mock("sonner", () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}))
 
 if (typeof Element.prototype.hasPointerCapture !== "function") {
   Element.prototype.hasPointerCapture = () => false
@@ -110,6 +115,7 @@ function renderFeed(path = "/") {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  vi.clearAllMocks()
 })
 
 describe("FeedPage", () => {
@@ -403,5 +409,237 @@ describe("FeedPage", () => {
       name: "Remove your vote, 6 votes",
     })
     expect(memberVote).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("optimistically updates the vote before the response, then matches the server", async () => {
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea()])),
+      ),
+      http.put("*/api/ideas/1/vote", async () => {
+        await delay(120)
+        return HttpResponse.json({ ideaId: 1, voteCount: 42, hasVoted: true })
+      }),
+    )
+    const user = userEvent.setup()
+    renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+
+    const optimistic = await screen.findByRole("button", {
+      name: "Remove your vote, 7 votes",
+    })
+    expect(optimistic).toHaveAttribute("aria-pressed", "true")
+    expect(optimistic).toBeDisabled()
+
+    expect(
+      await screen.findByRole("button", { name: "Remove your vote, 42 votes" }),
+    ).toBeEnabled()
+  })
+
+  it("sends DELETE and decrements when the idea is already voted", async () => {
+    const methods: string[] = []
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea({ hasVoted: true })])),
+      ),
+      http.delete("*/api/ideas/1/vote", async () => {
+        methods.push("DELETE")
+        await delay(80)
+        return HttpResponse.json({ ideaId: 1, voteCount: 5, hasVoted: false })
+      }),
+    )
+    const user = userEvent.setup()
+    renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove your vote, 6 votes" }),
+    )
+
+    expect(
+      await screen.findByRole("button", { name: "Vote, 5 votes" }),
+    ).toHaveAttribute("aria-pressed", "false")
+    expect(methods).toEqual(["DELETE"])
+  })
+
+  it("rolls back and shows the generic toast on a 500", async () => {
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea()])),
+      ),
+      http.put("*/api/ideas/1/vote", async () => {
+        await delay(120)
+        return HttpResponse.json(
+          { status: 500, title: "Server error", detail: "Boom" },
+          { status: 500 },
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+    await screen.findByRole("button", { name: "Remove your vote, 7 votes" })
+
+    const rolledBack = await screen.findByRole("button", {
+      name: "Vote, 6 votes",
+    })
+    expect(rolledBack).toHaveAttribute("aria-pressed", "false")
+    expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+      "Could not update your vote. Please try again.",
+    )
+  })
+
+  it("rolls back with the archived toast on a 409", async () => {
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea()])),
+      ),
+      http.put("*/api/ideas/1/vote", () =>
+        HttpResponse.json(
+          { status: 409, title: "Conflict", detail: "Archived" },
+          { status: 409 },
+        ),
+      ),
+    )
+    const user = userEvent.setup()
+    renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+
+    expect(
+      await screen.findByRole("button", { name: "Vote, 6 votes" }),
+    ).toBeInTheDocument()
+    expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+      "This idea is archived and no longer accepts votes.",
+    )
+  })
+
+  it("shows the unavailable toast on a 404", async () => {
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea()])),
+      ),
+      http.put("*/api/ideas/1/vote", () =>
+        HttpResponse.json(
+          { status: 404, title: "Not found", detail: "Missing" },
+          { status: 404 },
+        ),
+      ),
+    )
+    const user = userEvent.setup()
+    renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "This idea is no longer available.",
+      ),
+    )
+  })
+
+  it("redirects a visitor to login with a toast and sends no request", async () => {
+    let putRequests = 0
+    server.use(
+      meHandler(null),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea()])),
+      ),
+      http.put("*/api/ideas/1/vote", () => {
+        putRequests += 1
+        return HttpResponse.json({ ideaId: 1, voteCount: 7, hasVoted: true })
+      }),
+    )
+    const user = userEvent.setup()
+    const { router } = renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/login"),
+    )
+    expect(router.state.location.search).toBe("?next=%2F")
+    expect(vi.mocked(toast.error)).toHaveBeenCalledWith("Log in to vote.")
+    expect(putRequests).toBe(0)
+  })
+
+  it("sends exactly one request on a double click", async () => {
+    let putRequests = 0
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([makeIdea()])),
+      ),
+      http.put("*/api/ideas/1/vote", async () => {
+        putRequests += 1
+        await delay(150)
+        return HttpResponse.json({ ideaId: 1, voteCount: 7, hasVoted: true })
+      }),
+    )
+    const user = userEvent.setup()
+    renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+    await user.click(
+      await screen.findByRole("button", { name: "Remove your vote, 7 votes" }),
+    )
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Remove your vote, 7 votes" }),
+      ).toBeEnabled(),
+    )
+    expect(putRequests).toBe(1)
+  })
+
+  it("keeps the vote consistent across category filters", async () => {
+    let serverIdea = makeIdea()
+    server.use(
+      meHandler(USER),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json(pageResponse([serverIdea])),
+      ),
+      http.put("*/api/ideas/1/vote", () => {
+        serverIdea = { ...serverIdea, voteCount: 7, hasVoted: true }
+        return HttpResponse.json({ ideaId: 1, voteCount: 7, hasVoted: true })
+      }),
+    )
+    const user = userEvent.setup()
+    const { router } = renderFeed()
+    await screen.findByText("A shared library of CSCC learning resources")
+
+    await user.click(screen.getByRole("button", { name: "Vote, 6 votes" }))
+    expect(
+      await screen.findByRole("button", { name: "Remove your vote, 7 votes" }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Events" }))
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("category=EVENT"),
+    )
+    expect(
+      await screen.findByRole("button", { name: "Remove your vote, 7 votes" }),
+    ).toHaveAttribute("aria-pressed", "true")
+
+    await user.click(screen.getByRole("button", { name: "All Ideas" }))
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(""),
+    )
+    expect(
+      await screen.findByRole("button", { name: "Remove your vote, 7 votes" }),
+    ).toHaveAttribute("aria-pressed", "true")
   })
 })

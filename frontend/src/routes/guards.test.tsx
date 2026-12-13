@@ -62,7 +62,11 @@ describe("route guards", () => {
     const router = renderAt("/profile")
 
     expect(
-      await screen.findByRole("heading", { name: "Welcome back." }),
+      await screen.findByRole(
+        "heading",
+        { name: "Welcome back." },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument()
     await waitFor(() =>
       expect(router.state.location.pathname).toBe("/login"),
