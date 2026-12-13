@@ -10,14 +10,18 @@ export class ApiError extends Error {
   readonly title: string
   readonly detail: string
   readonly errors?: Record<string, string>
+  readonly path: string
+  readonly method: string
 
-  constructor(problem: ProblemDetail) {
+  constructor(problem: ProblemDetail, path = "", method = "") {
     super(problem.detail || problem.title || "Request failed")
     this.name = "ApiError"
     this.status = problem.status
     this.title = problem.title
     this.detail = problem.detail
     this.errors = problem.errors
+    this.path = path
+    this.method = method
   }
 }
 
@@ -68,7 +72,7 @@ async function request<T>(
   const data: unknown = await response.json().catch(() => undefined)
 
   if (!response.ok) {
-    throw new ApiError(parseProblem(data, response.status))
+    throw new ApiError(parseProblem(data, response.status), path, method)
   }
 
   return data as T

@@ -28,6 +28,8 @@ describe("api client", () => {
       expect(error.detail).toBe("Check the highlighted fields.")
       expect(error.errors).toEqual({ title: "Title is required" })
       expect(error.message).toBe("Check the highlighted fields.")
+      expect(error.path).toBe("/broken")
+      expect(error.method).toBe("GET")
     }
   })
 

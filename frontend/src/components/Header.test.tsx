@@ -128,4 +128,19 @@ describe("Header", () => {
 
     expect(onSignOut).toHaveBeenCalledTimes(1)
   })
+
+  it("shows a placeholder instead of visitor buttons while loading", () => {
+    render(
+      <MemoryRouter>
+        <Header user={null} onSignOut={() => undefined} loading />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.queryByRole("link", { name: "Log in" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("link", { name: /join/i }),
+    ).not.toBeInTheDocument()
+  })
 })

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 interface HeaderProps {
   user: HeaderUser | null
   onSignOut: () => void
+  loading?: boolean
 }
 
 function pillClassName({ isActive }: { isActive: boolean }) {
@@ -16,7 +17,7 @@ function pillClassName({ isActive }: { isActive: boolean }) {
   )
 }
 
-function Header({ user, onSignOut }: HeaderProps) {
+function Header({ user, onSignOut, loading = false }: HeaderProps) {
   return (
     <header className="border-b border-ink bg-card">
       <div className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
@@ -65,7 +66,12 @@ function Header({ user, onSignOut }: HeaderProps) {
         </nav>
 
         <div className="order-2 ml-auto flex shrink-0 items-center gap-3 min-[640px]:order-3 min-[640px]:ml-0 sm:gap-4">
-          {user ? (
+          {loading ? (
+            <span
+              aria-hidden="true"
+              className="size-8 rounded-full border border-ink bg-lavender motion-safe:animate-pulse"
+            />
+          ) : user ? (
             <UserMenu user={user} onSignOut={onSignOut} />
           ) : (
             <>
