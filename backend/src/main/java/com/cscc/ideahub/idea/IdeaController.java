@@ -4,6 +4,10 @@ import com.cscc.ideahub.common.PageResponse;
 import com.cscc.ideahub.common.PaginationValidator;
 import com.cscc.ideahub.security.CurrentUser;
 import com.cscc.ideahub.security.UserPrincipal;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -20,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/ideas")
+@Tag(name = "Ideas")
 public class IdeaController {
 
     private final IdeaService ideaService;
@@ -31,6 +36,8 @@ public class IdeaController {
     }
 
     @GetMapping
+    @Operation(summary = "List approved ideas")
+    @ApiResponse(responseCode = "400", description = "Invalid query parameter")
     public PageResponse<IdeaSummary> getFeed(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Category category,
@@ -44,6 +51,8 @@ public class IdeaController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get an idea by id")
+    @ApiResponse(responseCode = "404", description = "Idea not found or not visible")
     public IdeaDetail getIdea(@PathVariable Long id) {
         UserPrincipal viewer = currentUser.getOptional().orElse(null);
         return ideaService.getIdeaDetail(id, viewer);
@@ -51,17 +60,33 @@ public class IdeaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Submit a new idea")
+    @ApiResponses({
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "401", description = "Not authenticated")
+    })
     public IdeaDetail createIdea(@Valid @RequestBody IdeaRequest request) {
         return ideaService.createIdea(currentUser.require().getId(), request);
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update an idea")
+    @ApiResponses({
+            @ApiResponse(responseCode = "403", description = "Not the idea owner"),
+            @ApiResponse(responseCode = "404", description = "Idea not found"),
+            @ApiResponse(responseCode = "409", description = "Idea cannot be edited in its current state")
+    })
     public IdeaDetail updateIdea(@PathVariable Long id, @Valid @RequestBody IdeaRequest request) {
         return ideaService.updateIdea(id, currentUser.require(), request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Withdraw an idea")
+    @ApiResponses({
+            @ApiResponse(responseCode = "403", description = "Not the idea owner"),
+            @ApiResponse(responseCode = "404", description = "Idea not found")
+    })
     public void withdrawIdea(@PathVariable Long id) {
         ideaService.withdrawIdea(id, currentUser.require());
     }

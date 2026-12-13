@@ -1,6 +1,10 @@
 package com.cscc.ideahub.user;
 
 import com.cscc.ideahub.security.CurrentUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -10,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/profile")
+@Tag(name = "Profile")
 public class ProfileController {
 
     private final UserService userService;
@@ -21,11 +26,18 @@ public class ProfileController {
     }
 
     @GetMapping
+    @Operation(summary = "Get the current profile")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
     public ProfileDto getProfile() {
         return userService.getProfile(currentUser.require().getId());
     }
 
     @PutMapping
+    @Operation(summary = "Update the current profile")
+    @ApiResponses({
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "409", description = "Username already taken")
+    })
     public ProfileDto updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
         return userService.updateProfile(currentUser.require().getId(), request);
     }

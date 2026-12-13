@@ -15,4 +15,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     @EntityGraph(attributePaths = "user")
     Optional<Comment> findWithUserById(Long id);
+
+    @EntityGraph(attributePaths = {"user", "idea"})
+    Page<Comment> findAllByOrderByCreatedAtDescIdDesc(Pageable pageable);
 }

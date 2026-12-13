@@ -3,6 +3,9 @@ package com.cscc.ideahub.idea;
 import com.cscc.ideahub.common.PageResponse;
 import com.cscc.ideahub.common.PaginationValidator;
 import com.cscc.ideahub.security.CurrentUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/me/ideas")
+@Tag(name = "My Ideas")
 public class MyIdeasController {
 
     private final IdeaService ideaService;
@@ -22,6 +26,8 @@ public class MyIdeasController {
     }
 
     @GetMapping
+    @Operation(summary = "List the current user's ideas")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
     public PageResponse<MyIdeaSummary> getMyIdeas(
             @RequestParam(required = false) IdeaStatus status,
             @RequestParam(defaultValue = "0") int page,

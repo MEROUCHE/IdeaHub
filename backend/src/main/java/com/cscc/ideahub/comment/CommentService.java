@@ -45,6 +45,14 @@ public class CommentService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public PageResponse<AdminCommentDto> getAdminComments(Pageable pageable) {
+        return PageResponse.from(
+                commentRepository.findAllByOrderByCreatedAtDescIdDesc(pageable)
+                        .map(this::toAdminDto)
+        );
+    }
+
     @Transactional
     public CommentDto createComment(Long ideaId, UserPrincipal author, CommentRequest request) {
         Idea idea = ideaRepository.findById(ideaId)
@@ -93,6 +101,21 @@ public class CommentService {
                 comment.getId(),
                 comment.getContent(),
                 new AuthorDto(author.getId(), author.getUsername(), author.getAvatarUrl()),
+                comment.getCreatedAt(),
+                comment.getUpdatedAt()
+        );
+    }
+
+    private AdminCommentDto toAdminDto(Comment comment) {
+        User author = comment.getUser();
+        Idea idea = comment.getIdea();
+        return new AdminCommentDto(
+                comment.getId(),
+                comment.getContent(),
+                new AuthorDto(author.getId(), author.getUsername(), author.getAvatarUrl()),
+                idea.getId(),
+                idea.getTitle(),
+                idea.getStatus(),
                 comment.getCreatedAt(),
                 comment.getUpdatedAt()
         );
