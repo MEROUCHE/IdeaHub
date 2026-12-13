@@ -32,7 +32,6 @@ Base package: com.cscc.ideahub, organized by feature (user, idea, vote, comment)
 ## Progress
 - Phase 1 foundation: done
 - Phase 2 accounts: done
-- Phase 3 ideas: in progress (IdeaService, query repository, DTOs, MyIdeasController
-  done; IdeaController, AdminIdeaController and tests remaining)
-- Phase 4 votes and comments: not started
-- Phase 5 delivery: not started
+- Phase 3 ideas: done
+- Phase 4 votes and comments: done
+- Phase 5 delivery: 5a OpenAPI documentation and 5b README/ASSUMPTIONS cleanup done; 5c Docker smoke test done by the owner
