@@ -1,0 +1,84 @@
+import Avatar from "@/components/Avatar"
+import CategoryTag from "@/components/CategoryTag"
+import PageHero from "@/components/PageHero"
+import StatusBadge from "@/components/StatusBadge"
+import { CATEGORIES } from "@/lib/categories"
+import { STATUS_ORDER } from "@/lib/status"
+
+const AVATAR_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23E4D0F9'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23F8B898'/%3E%3C/svg%3E"
+
+function StyleGuidePage() {
+  return (
+    <main className="mx-auto w-full max-w-[1040px] space-y-10 px-4 py-10">
+      <h1 className="font-serif text-5xl font-bold text-ink">Styleguide</h1>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">AVATAR</h2>
+        <div className="mt-4 flex flex-wrap items-end gap-4">
+          <Avatar name="Amina Kaci" size="sm" />
+          <Avatar name="Amina Kaci" size="md" />
+          <Avatar name="Amina Kaci" size="lg" />
+          <Avatar name="Amina Kaci" size="sm" avatarUrl={AVATAR_IMAGE} />
+          <Avatar name="Amina Kaci" size="md" avatarUrl={AVATAR_IMAGE} />
+          <Avatar name="Amina Kaci" size="lg" avatarUrl={AVATAR_IMAGE} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">CATEGORY TAG</h2>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {CATEGORIES.map((category) => (
+            <CategoryTag key={category} category={category} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">STATUS BADGE</h2>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {STATUS_ORDER.map((status) => (
+            <StatusBadge key={status} status={status} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-mono text-xs text-ink/70">PAGE HERO</h2>
+        <div className="mt-4 space-y-6">
+          <PageHero
+            title="My profile"
+            subtitle="Tell the community a little about yourself."
+            tone="lavender"
+          />
+          <PageHero
+            title="Propose an idea"
+            subtitle="Great ideas begin with a clear description of the problem."
+            tone="lime"
+          />
+          <PageHero
+            title="Admin dashboard"
+            subtitle="Review proposals and manage what goes live."
+            tone="ink"
+            badge={
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 font-mono text-xs text-ink">
+                <span
+                  className="size-1.5 rounded-full bg-ink"
+                  aria-hidden="true"
+                />
+                Live
+              </span>
+            }
+            illustration={
+              <span className="flex size-16 items-center justify-center rounded-full border border-ink bg-peach font-mono text-xs text-ink">
+                art
+              </span>
+            }
+          />
+        </div>
+      </section>
+    </main>
+  )
+}
+
+export default StyleGuidePage

@@ -9,6 +9,7 @@ import IdeaDetailPage from "@/features/ideas/IdeaDetailPage"
 import MyIdeasPage from "@/features/ideas/MyIdeasPage"
 import ProposeIdeaPage from "@/features/ideas/ProposeIdeaPage"
 import ProfilePage from "@/features/profile/ProfilePage"
+import StyleGuidePage from "@/features/styleguide/StyleGuidePage"
 import NotFoundPage from "@/routes/NotFoundPage"
 import RootLayout from "@/routes/RootLayout"
 
@@ -27,6 +28,9 @@ export function createAppRouter() {
         { path: "/my-ideas/:id/edit", element: <EditIdeaPage /> },
         { path: "/admin", element: <AdminPage /> },
         { path: "/admin/ideas/:id", element: <AdminIdeaPage /> },
+        ...(import.meta.env.DEV
+          ? [{ path: "/styleguide", element: <StyleGuidePage /> }]
+          : []),
         { path: "*", element: <NotFoundPage /> },
       ],
     },
