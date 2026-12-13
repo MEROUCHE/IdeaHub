@@ -64,6 +64,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     @Operation(summary = "Clear the auth cookie")
+    @ApiResponse(responseCode = "204", description = "No Content")
     public ResponseEntity<Void> logout() {
         ResponseCookie cleared = buildAuthCookie("", 0);
         return ResponseEntity.noContent()
