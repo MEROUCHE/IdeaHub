@@ -1,0 +1,7 @@
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-ideahub-jwt-secret-key-minimum-32-chars}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    email: ${ADMIN_EMAIL:admin@ideahub.local}
+    password: ${ADMIN_PASSWORD:dev-admin-password-123}

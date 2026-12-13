@@ -1,0 +1,33 @@
+server:
+  servlet:
+    context-path: /api
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ideahub}
+    username: ${SPRING_DATASOURCE_USERNAME:ideahub}
+    password: ${SPRING_DATASOURCE_PASSWORD:ideahub}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  cookie:
+    secure: ${COOKIE_SECURE:false}
+  admin:
+    username: ${ADMIN_USERNAME:}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
