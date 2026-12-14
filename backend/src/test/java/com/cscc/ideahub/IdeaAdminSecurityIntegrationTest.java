@@ -7,13 +7,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cscc.ideahub.idea.Idea;
-import com.cscc.ideahub.idea.IdeaRepository;
-import com.cscc.ideahub.user.Role;
-import com.cscc.ideahub.user.User;
-import com.cscc.ideahub.user.UserRepository;
-import com.cscc.ideahub.vote.Vote;
-import com.cscc.ideahub.vote.VoteRepository;
+import com.cscc.ideahub.entity.Idea;
+import com.cscc.ideahub.entity.Role;
+import com.cscc.ideahub.entity.User;
+import com.cscc.ideahub.entity.Vote;
+import com.cscc.ideahub.repository.IdeaRepository;
+import com.cscc.ideahub.repository.UserRepository;
+import com.cscc.ideahub.repository.VoteRepository;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
@@ -317,7 +317,7 @@ class IdeaAdminSecurityIntegrationTest extends AbstractIntegrationTest {
         long regular = createIdea(author, "Regular with more votes");
         approve(admin, regular);
 
-        Cookie voter = registerAndLogin("adminsec_voter", "adminsec_voter@example.com");
+        registerAndLogin("adminsec_voter", "adminsec_voter@example.com");
         User voterUser = userRepository.findByUsernameIgnoreCase("adminsec_voter").orElseThrow();
         Idea regularIdea = ideaRepository.findById(regular).orElseThrow();
         voteRepository.save(new Vote(voterUser, regularIdea));

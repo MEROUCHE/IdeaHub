@@ -71,3 +71,10 @@ This file records every owner decision and implementation assumption beyond or c
 - **Dev profile (`application-dev.yml`)**: Provides dev-only defaults for `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` for convenient local IDE runs.
 - **`AdminSeeder`**: Fails startup only when no `ADMIN` user exists in the database and any of `ADMIN_USERNAME`, `ADMIN_EMAIL`, or `ADMIN_PASSWORD` is missing/blank. If an `ADMIN` user already exists, missing `ADMIN_*` env vars are skipped silently.
 - **OpenAPI (Phase 5)**: springdoc serves the spec at `/api/v3/api-docs` and Swagger UI at `/api/swagger-ui.html`. A global cookie apiKey security scheme named `ideahub_token` describes authentication; both documentation paths are public.
+
+## 7. Package Layout
+
+- **Layer packages**: The backend was regrouped from feature packages (`user`, `idea`, `vote`, `comment`, `stats`) into layer packages (`controller`, `service`, `repository`, `entity`, `dto`). Behaviour, REST paths, JSON payloads, database schema and test names are unchanged; only package declarations, imports and fully qualified names inside JPQL constructor expressions were updated. `IdeaHubApplication` stays in the root package, and `config`, `security` and `common` keep their names.
+- **`AdminIdeaStatusFilter`**: Lives in `controller` next to its only consumer, `AdminIdeaController`.
+- **`IdeaSort`**: Stays in `common` because the controller, the service and the feed query repository all use it.
+- **Tests**: Test classes remain in `com.cscc.ideahub`; only their imports changed.

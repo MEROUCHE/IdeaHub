@@ -10,8 +10,8 @@ import static org.mockito.Mockito.when;
 
 import com.cscc.ideahub.config.AdminSeeder;
 import com.cscc.ideahub.config.AppProperties;
-import com.cscc.ideahub.user.Role;
-import com.cscc.ideahub.user.UserRepository;
+import com.cscc.ideahub.entity.Role;
+import com.cscc.ideahub.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.password.PasswordEncoder;

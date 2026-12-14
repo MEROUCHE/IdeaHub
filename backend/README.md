@@ -79,15 +79,16 @@ first (or paste the cookie value into the `ideahub_token` security scheme).
 
 ## Project structure
 
-Base package: `com.cscc.ideahub`.
+Base package: `com.cscc.ideahub`, organized by layer:
 
-- `user` — registration, login/logout, current user, profile.
-- `idea` — ideas, public feed, my ideas, admin moderation, feed queries.
-- `vote` — voting and vote withdrawal.
-- `comment` — comments and the admin comment list.
+- `controller` — REST endpoints: auth, profile, ideas, my ideas, admin ideas (with `AdminIdeaStatusFilter`), votes, comments, admin comments, admin stats.
+- `service` — business rules and transactions: `UserService`, `IdeaService`, `VoteService`, `CommentService`, `AdminStatsService`.
+- `repository` — Spring Data repositories and the custom `IdeaQueryRepository` implementation.
+- `entity` — JPA entities and enums: `User`, `Role`, `Idea`, `IdeaStatus`, `Category`, `Vote`, `Comment`.
+- `dto` — request and response records: user/profile, idea, vote, comment and admin DTOs.
 - `security` — JWT service and filter, current-user helper, user principal.
 - `config` — Spring Security, app properties, OpenAPI, initial admin seeding.
-- `common` — shared page response, pagination, errors, text and URL validation.
+- `common` — shared page response, pagination, errors, text and URL validation, `IdeaSort`.
 
 ## Example requests
 

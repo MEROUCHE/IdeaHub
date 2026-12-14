@@ -9,9 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cscc.ideahub.user.Role;
-import com.cscc.ideahub.user.User;
-import com.cscc.ideahub.user.UserRepository;
+import com.cscc.ideahub.entity.Role;
+import com.cscc.ideahub.entity.User;
+import com.cscc.ideahub.repository.UserRepository;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -33,16 +33,17 @@ Notes: Lombok is not required; use Java records for DTOs. Set `spring.jpa.hibern
 
 ## 4. Project structure
 
-Base package `com.cscc.ideahub`, organized by feature:
+Base package `com.cscc.ideahub`, organized by layer:
 
 ```
-config    SecurityConfig, OpenApiConfig, AdminSeeder, properties classes
-security  JwtService, JwtAuthFilter, current-user helper
-common    exceptions, GlobalExceptionHandler, PageResponse
-user      User, Role, UserRepository, UserService, AuthController, ProfileController, DTOs
-idea      Idea, IdeaStatus, Category, IdeaRepository, IdeaService, IdeaController, MyIdeasController, AdminIdeaController, DTOs
-vote      Vote, VoteRepository, VoteService, VoteController
-comment   Comment, CommentRepository, CommentService, CommentController, AdminCommentController, DTOs
+config      SecurityConfig, OpenApiConfig, AdminSeeder, properties classes
+security    JwtService, JwtAuthFilter, CurrentUser, UserPrincipal
+common      exceptions, GlobalExceptionHandler, PageResponse, PaginationValidator, validation helpers, IdeaSort
+controller  AuthController, ProfileController, IdeaController, MyIdeasController, AdminIdeaController, AdminIdeaStatusFilter, VoteController, CommentController, AdminCommentController, AdminStatsController
+service     UserService, IdeaService, VoteService, CommentService, AdminStatsService
+repository  UserRepository, IdeaRepository, IdeaQueryRepository (+Impl), VoteRepository, CommentRepository
+entity      User, Role, Idea, IdeaStatus, Category, Vote, Comment
+dto         UserDto, ProfileDto, AuthorDto, IdeaSummary, IdeaDetail, MyIdeaSummary, AdminIdeaSummary, request records, VoteResponse, CommentDto, AdminCommentDto, AdminStatsDto
 ```
 
 Layering: Controller (HTTP and validation) calls Service (rules, transactions, ownership checks) calls Repository. Never return entities from controllers. Services throw domain exceptions (NotFoundException, ForbiddenException, ConflictException) that GlobalExceptionHandler maps to HTTP responses. Use Instant for timestamps, `@Enumerated(EnumType.STRING)` for enums, and constructor injection everywhere.

@@ -13,7 +13,8 @@ Spring Boot REST API + PostgreSQL. Do not touch ../frontend or root files
 ## Stack
 Java 21, Spring Boot 3.x, Maven wrapper, PostgreSQL 16, Flyway, Spring Security
 (JWT in httpOnly cookie), Testcontainers for tests. No Lombok. DTOs are records.
-Base package: com.cscc.ideahub, organized by feature (user, idea, vote, comment).
+Base package: com.cscc.ideahub, organized by layer (controller, service,
+repository, entity, dto) with shared config, security and common packages.
 
 ## Commands (run from this folder, Windows PowerShell)
 - Compile: ./mvnw -q compile

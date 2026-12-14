@@ -1,9 +1,9 @@
 package com.cscc.ideahub.config;
 
 import com.cscc.ideahub.common.GlobalExceptionHandler;
+import com.cscc.ideahub.repository.UserRepository;
 import com.cscc.ideahub.security.JwtAuthFilter;
 import com.cscc.ideahub.security.UserPrincipal;
-import com.cscc.ideahub.user.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
