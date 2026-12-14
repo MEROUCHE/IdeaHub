@@ -16,6 +16,14 @@ Java 21, Spring Boot 3.x, Maven wrapper, PostgreSQL 16, Flyway, Spring Security
 Base package: com.cscc.ideahub, organized by layer (controller, service,
 repository, entity, dto) with shared config, security and common packages.
 
+## Profile photos and public profiles
+- Uploads only: JPEG or PNG, at most 2 MB, between 64x64 and 4096x4096.
+  Thumbnailator applies the EXIF orientation, centre-crops to a square, resizes
+  to 256x256, flattens transparency on white and writes a JPEG at quality 0.85.
+- Files live under app.avatar.dir / AVATAR_DIR (default ./data/avatars) and are
+  named <userId>-<uuid>.jpg; never use client file names.
+- External avatar URLs are removed. GET /users/** is public and never exposes email.
+
 ## Commands (run from this folder, Windows PowerShell)
 - Compile: ./mvnw -q compile
 - Tests:   ./mvnw verify
@@ -36,3 +44,4 @@ repository, entity, dto) with shared config, security and common packages.
 - Phase 3 ideas: done
 - Phase 4 votes and comments: done
 - Phase 5 delivery: 5a OpenAPI documentation and 5b README/ASSUMPTIONS cleanup done; 5c Docker smoke test done by the owner
+- Profile photos (uploads) and public member profiles: done

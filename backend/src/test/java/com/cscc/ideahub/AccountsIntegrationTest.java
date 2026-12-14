@@ -184,7 +184,7 @@ class AccountsIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.bio").isEmpty())
                 .andExpect(jsonPath("$.createdAt").isNotEmpty());
 
-        // Update profile with valid https avatarUrl
+        // External avatar URLs are no longer accepted: unknown fields are ignored
         mockMvc.perform(put("/api/profile").contextPath("/api").cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -199,35 +199,22 @@ class AccountsIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.username").value("Eric_Updated"))
                 .andExpect(jsonPath("$.fullName").value("Eric Example"))
                 .andExpect(jsonPath("$.bio").value("Building cool stuff"))
-                .andExpect(jsonPath("$.avatarUrl").value("https://cdn.example.com/avatar.png"));
+                .andExpect(jsonPath("$.avatarUrl").isEmpty());
 
-        // Blank values clear fullName, bio, and avatarUrl
+        // Blank values clear fullName and bio
         mockMvc.perform(put("/api/profile").contextPath("/api").cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "username": "Eric_Updated",
                                   "fullName": "   ",
-                                  "bio": "",
-                                  "avatarUrl": null
+                                  "bio": ""
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").isEmpty())
                 .andExpect(jsonPath("$.bio").isEmpty())
                 .andExpect(jsonPath("$.avatarUrl").isEmpty());
-
-        // Non-https avatarUrl returns 400 with field error
-        mockMvc.perform(put("/api/profile").contextPath("/api").cookie(cookie)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "username": "Eric_Updated",
-                                  "avatarUrl": "http://insecure.example.com/a.png"
-                                }
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.avatarUrl").isNotEmpty());
 
         // Duplicate username returns 409
         mockMvc.perform(put("/api/profile").contextPath("/api").cookie(cookie)

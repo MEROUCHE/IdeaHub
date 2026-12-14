@@ -1,0 +1,3 @@
+ALTER TABLE users ADD COLUMN avatar_file VARCHAR(100);
+ALTER TABLE users ADD COLUMN avatar_updated_at TIMESTAMPTZ;
+ALTER TABLE users DROP COLUMN avatar_url;

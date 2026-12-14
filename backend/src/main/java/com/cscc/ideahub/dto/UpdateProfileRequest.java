@@ -1,6 +1,5 @@
 package com.cscc.ideahub.dto;
 
-import com.cscc.ideahub.common.HttpsUrl;
 import com.cscc.ideahub.common.TextNormalization;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -16,17 +15,12 @@ public record UpdateProfileRequest(
         String fullName,
 
         @Size(max = 500, message = "Bio must be at most 500 characters")
-        String bio,
-
-        @Size(max = 500, message = "Avatar URL must be at most 500 characters")
-        @HttpsUrl
-        String avatarUrl
+        String bio
 ) {
 
     public UpdateProfileRequest {
         username = TextNormalization.trim(username);
         fullName = TextNormalization.trimToNull(fullName);
         bio = TextNormalization.trimToNull(bio);
-        avatarUrl = TextNormalization.trimToNull(avatarUrl);
     }
 }

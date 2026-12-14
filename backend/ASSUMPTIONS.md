@@ -4,8 +4,8 @@ This file records every owner decision and implementation assumption beyond or c
 
 ## 1. DTOs & JSON Serialization
 
-- **`ProfileDto`**: Contains all `UserDto` fields (`id`, `username`, `email`, `fullName`, `role`, `avatarUrl`) plus `bio` and `createdAt`.
-- **`AuthorDto`**: Contains `id`, `username`, `fullName`, `avatarUrl`. `fullName` is `null` when the user has not set one.
+- **`ProfileDto`**: Contains all `UserDto` fields (`id`, `username`, `email`, `fullName`, `role`, `avatarUrl`) plus `bio` and `createdAt`. `avatarUrl` is computed (see section 8).
+- **`AuthorDto`**: Contains `id`, `username`, `fullName`, `avatarUrl` (computed, see section 8). `fullName` is `null` when the user has not set one.
 - **`AdminIdeaSummary`**: Contains `id`, `title`, `category`, `status`, `isFeatured`, `rejectionReason`, `author` (`id`, `username`, `fullName`, `avatarUrl` — no `email`), `createdAt`, `publishedAt`, `updatedAt`, `voteCount`, and `commentCount`.
 - **`AdminCommentDto`** (`GET /admin/comments`): Contains all `CommentDto` fields (`id`, `content`, `author`, `createdAt`, `updatedAt`) plus `ideaId`, `ideaTitle`, and `ideaStatus`.
 - **`AdminStatsDto`** (`GET /admin/stats`): `pendingIdeas` counts ideas with status `PENDING`; `publishedIdeas` counts ideas with status `APPROVED`; `members` counts users with role `MEMBER` (the admin account is not counted); `totalVotes` counts every row in `votes`.
@@ -58,14 +58,14 @@ This file records every owner decision and implementation assumption beyond or c
 - **`GET /admin/ideas`**: `status` accepts `PENDING`, `APPROVED`, `REJECTED`, `ARCHIVED`, or `ALL` (case-insensitive; default `PENDING`). `PENDING` ideas are sorted by `createdAt ASC, id ASC` (oldest first); all other values, including `ALL`, are sorted by `updatedAt DESC, id DESC`. The optional `search` parameter is trimmed, blank values are ignored, and matching is case-insensitive against the idea title, author username, or author full name, with `%` and `_` escaped to match literally; it combines with `status`.
 - **Comments**: Returned oldest first (`createdAt ASC, id ASC`) and paginated with the shared rules.
 - **Excerpt calculation (`IdeaSummary.excerpt`)**: First 200 characters of the trimmed description; if the trimmed description exceeds 200 characters, truncate to 200 characters and append ASCII `"..."`.
-- **`PUT /profile`**: `username` is required; `fullName`, `bio`, and `avatarUrl` are optional. Sending `null` or a blank string clears `fullName`, `bio`, or `avatarUrl`. `avatarUrl`, when non-empty, must be a valid `https://` URL of at most 500 characters.
+- **`PUT /profile`**: `username` is required; `fullName` and `bio` are optional. Sending `null` or a blank string clears them. The request no longer has an `avatarUrl` field; an unknown `avatarUrl` property is ignored (external URLs are not supported).
 - **Text normalization**: Passwords are never trimmed. Other string inputs are trimmed before validation and persistence. Usernames preserve the caller's casing while uniqueness checks and login matching are case-insensitive (`lower(username)`). Emails are stored in lowercase.
 - **Role on registration (BR02)**: `POST /auth/register` ignores any `role` field in the request and always creates a `MEMBER`.
 
 ## 6. Security, Configuration & Documentation
 
 - **CSRF disabled**: Auth uses a `SameSite=Lax` `httpOnly` cookie and all state-changing endpoints require JSON payloads, so browser form-based CSRF does not apply. CSRF protection is therefore disabled in `SecurityConfig`.
-- **Public endpoints**: `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /ideas`, `GET /ideas/*`, `GET /ideas/*/comments`, the actuator health endpoint, and the OpenAPI/Swagger paths are public. Everything else requires authentication; `/admin/**` requires `ROLE_ADMIN`. Public GETs still read the cookie when present to compute `hasVoted`.
+- **Public endpoints**: `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /ideas`, `GET /ideas/*`, `GET /ideas/*/comments`, `GET /users/**`, the actuator health endpoint, and the OpenAPI/Swagger paths are public. Everything else requires authentication; `/admin/**` requires `ROLE_ADMIN`. Public GETs still read the cookie when present to compute `hasVoted`.
 - **Auth cookie**: `ideahub_token`, `httpOnly`, `SameSite=Lax`, path `/`; `Secure` follows `COOKIE_SECURE`.
 - **Compose & environment**: `compose.yaml` binds PostgreSQL and the backend on localhost only for development and passes `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `COOKIE_SECURE`, and `JWT_EXPIRATION_MINUTES`. The database host port may be `5433` instead of `5432` if the default port is taken. `.env` is git-ignored and holds local placeholder values only.
 - **Dev profile (`application-dev.yml`)**: Provides dev-only defaults for `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` for convenient local IDE runs.
@@ -78,3 +78,18 @@ This file records every owner decision and implementation assumption beyond or c
 - **`AdminIdeaStatusFilter`**: Lives in `controller` next to its only consumer, `AdminIdeaController`.
 - **`IdeaSort`**: Stays in `common` because the controller, the service and the feed query repository all use it.
 - **Tests**: Test classes remain in `com.cscc.ideahub`; only their imports changed.
+
+## 8. Profile Photos & Public Profiles
+
+- **Uploads only**: Profile photos are uploaded with `POST /profile/avatar` (multipart part named `file`). External avatar URLs were removed by migration V3, which drops `users.avatar_url`; `PUT /profile` no longer accepts `avatarUrl` and ignores it as an unknown property.
+- **Accepted formats**: JPEG and PNG only. The type is detected by decoding the bytes with `ImageIO`; file names and declared content types are never trusted. GIF, WebP, SVG, BMP, undecodable data, text files renamed to `.png` and empty files return `400`.
+- **Size limit**: `spring.servlet.multipart.max-file-size=2MB` and `max-request-size=3MB`; files above 2 MB return `413` (the handler also enforces the limit before decoding so the behaviour is testable without the servlet parser). nginx allows 3 MB request bodies for the same reason.
+- **Dimensions**: minimum 64x64, maximum 4096x4096. The dimensions are read from the image header before the full decode to protect against decompression bombs; violations return `400`.
+- **Stored result**: Thumbnailator applies the EXIF orientation, centre-crops to a square, resizes to 256x256, flattens transparency on a white background and writes a JPEG at quality 0.85. Thumbnailator's published Maven coordinates are `net.coobird:thumbnailator` (0.4.20), not `com.coobird`; it is the only image dependency added.
+- **Storage**: files are written under `app.avatar.dir` (`AVATAR_DIR`, default `./data/avatars`, created at startup) as `<userId>-<uuid>.jpg`. The server never uses a client-provided name. Every resolved path is normalized and must stay inside the base directory (`400` otherwise); `DELETE` ignores missing files.
+- **Serving**: `GET /users/{id}/avatar` is public and returns `image/jpeg` with `Cache-Control: public, max-age=31536000, immutable` and an ETag (the stored file name). It returns `404` when the user or photo does not exist.
+- **`avatarUrl`**: computed as `<context-path>/users/{id}/avatar?v=<avatar_updated_at epoch millis>`, or `null` when there is no photo. `UserDto`, `ProfileDto`, `AuthorDto` and `PublicProfileDto` expose it. Feed, detail and admin author queries fetch `avatar_updated_at` in the same query (no N+1).
+- **Replacement and deletion**: uploading replaces the photo and deletes the previous file after the new one is saved. `DELETE /profile/avatar` is idempotent (`204`) and clears both avatar columns.
+- **Public profiles**: `GET /users/{id}` is public and returns `id`, `username`, `fullName`, `bio`, `avatarUrl`, `role`, `memberSince` (`createdAt`), `publishedIdeas` (count of `APPROVED` ideas) and `votesReceived` (votes on `APPROVED` ideas). Email and other private fields are never exposed; unknown users return `404`.
+- **Feed author filter**: `GET /ideas?authorId=<positive id>` returns only that author's approved ideas and combines with `search`, `category`, `sort`, `page` and `size`; featured ideas still come first. Zero, negative and non-numeric values return `400`. The existing feed query is reused.
+- **Docker volume**: `compose.yaml` mounts the named `avatar_data` volume at `/data/avatars` and sets `AVATAR_DIR=/data/avatars`. Backups must include this volume together with `db_data` (the real name is `<compose-project>_avatar_data`, e.g. `ideahub_avatar_data`).

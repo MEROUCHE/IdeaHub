@@ -5,6 +5,7 @@ IdeaHub Backend Implementation Plan and Agent Instructions.md
 
 # Backend (Spring Boot / Maven)
 backend/target/
+backend/data/
 backend/.mvn/wrapper/maven-wrapper.jar
 backend/HELP.md
 backend/src/main/resources/application-local.yml

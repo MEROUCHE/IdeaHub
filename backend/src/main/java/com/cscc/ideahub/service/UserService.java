@@ -1,15 +1,20 @@
 package com.cscc.ideahub.service;
 
+import com.cscc.ideahub.common.AvatarUrlResolver;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.NotFoundException;
 import com.cscc.ideahub.dto.LoginRequest;
 import com.cscc.ideahub.dto.ProfileDto;
+import com.cscc.ideahub.dto.PublicProfileDto;
 import com.cscc.ideahub.dto.RegisterRequest;
 import com.cscc.ideahub.dto.UpdateProfileRequest;
 import com.cscc.ideahub.dto.UserDto;
+import com.cscc.ideahub.entity.IdeaStatus;
 import com.cscc.ideahub.entity.Role;
 import com.cscc.ideahub.entity.User;
+import com.cscc.ideahub.repository.IdeaRepository;
 import com.cscc.ideahub.repository.UserRepository;
+import com.cscc.ideahub.repository.VoteRepository;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -21,11 +26,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final IdeaRepository ideaRepository;
+    private final VoteRepository voteRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AvatarUrlResolver avatarUrls;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(
+            UserRepository userRepository,
+            IdeaRepository ideaRepository,
+            VoteRepository voteRepository,
+            PasswordEncoder passwordEncoder,
+            AvatarUrlResolver avatarUrls
+    ) {
         this.userRepository = userRepository;
+        this.ideaRepository = ideaRepository;
+        this.voteRepository = voteRepository;
         this.passwordEncoder = passwordEncoder;
+        this.avatarUrls = avatarUrls;
     }
 
     @Transactional
@@ -48,7 +65,7 @@ public class UserService {
 
         try {
             User saved = userRepository.saveAndFlush(user);
-            return UserDto.from(saved);
+            return UserDto.from(saved, avatarUrls.resolve(saved));
         } catch (DataIntegrityViolationException ex) {
             throw mapUniqueViolation(ex);
         }
@@ -63,17 +80,37 @@ public class UserService {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid credentials");
         }
-        return UserDto.from(user);
+        return UserDto.from(user, avatarUrls.resolve(user));
     }
 
     @Transactional(readOnly = true)
     public UserDto getCurrentUser(Long userId) {
-        return UserDto.from(findUser(userId));
+        User user = findUser(userId);
+        return UserDto.from(user, avatarUrls.resolve(user));
     }
 
     @Transactional(readOnly = true)
     public ProfileDto getProfile(Long userId) {
-        return ProfileDto.from(findUser(userId));
+        User user = findUser(userId);
+        return ProfileDto.from(user, avatarUrls.resolve(user));
+    }
+
+    @Transactional(readOnly = true)
+    public PublicProfileDto getPublicProfile(Long userId) {
+        User user = findUser(userId);
+        long publishedIdeas = ideaRepository.countByUserIdAndStatus(userId, IdeaStatus.APPROVED);
+        long votesReceived = voteRepository.countVotesForAuthorIdeas(userId, IdeaStatus.APPROVED);
+        return new PublicProfileDto(
+                user.getId(),
+                user.getUsername(),
+                user.getFullName(),
+                user.getBio(),
+                avatarUrls.resolve(user),
+                user.getRole(),
+                user.getCreatedAt(),
+                publishedIdeas,
+                votesReceived
+        );
     }
 
     @Transactional
@@ -88,11 +125,10 @@ public class UserService {
         user.setUsername(request.username());
         user.setFullName(request.fullName());
         user.setBio(request.bio());
-        user.setAvatarUrl(request.avatarUrl());
 
         try {
             User saved = userRepository.saveAndFlush(user);
-            return ProfileDto.from(saved);
+            return ProfileDto.from(saved, avatarUrls.resolve(saved));
         } catch (DataIntegrityViolationException ex) {
             throw mapUniqueViolation(ex);
         }

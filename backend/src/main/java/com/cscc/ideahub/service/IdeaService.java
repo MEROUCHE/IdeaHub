@@ -1,5 +1,6 @@
 package com.cscc.ideahub.service;
 
+import com.cscc.ideahub.common.BadRequestException;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.ForbiddenException;
 import com.cscc.ideahub.common.IdeaSort;
@@ -39,10 +40,14 @@ public class IdeaService {
             String search,
             Category category,
             IdeaSort sort,
+            Long authorId,
             Long viewerId,
             Pageable pageable
     ) {
-        return ideaRepository.findPublicFeed(search, category, sort, viewerId, pageable);
+        if (authorId != null && authorId <= 0) {
+            throw new BadRequestException("authorId must be greater than 0");
+        }
+        return ideaRepository.findPublicFeed(search, category, sort, authorId, viewerId, pageable);
     }
 
     @Transactional(readOnly = true)

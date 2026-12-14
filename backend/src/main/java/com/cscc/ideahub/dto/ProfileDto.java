@@ -15,14 +15,14 @@ public record ProfileDto(
         Instant createdAt
 ) {
 
-    public static ProfileDto from(User user) {
+    public static ProfileDto from(User user, String avatarUrl) {
         return new ProfileDto(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole(),
-                user.getAvatarUrl(),
+                avatarUrl,
                 user.getBio(),
                 user.getCreatedAt()
         );

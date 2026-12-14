@@ -16,6 +16,7 @@ public interface IdeaQueryRepository {
             String search,
             Category category,
             IdeaSort sort,
+            Long authorId,
             Long viewerId,
             Pageable pageable
     );

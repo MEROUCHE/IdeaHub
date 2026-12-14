@@ -12,14 +12,14 @@ public record UserDto(
         String avatarUrl
 ) {
 
-    public static UserDto from(User user) {
+    public static UserDto from(User user, String avatarUrl) {
         return new UserDto(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole(),
-                user.getAvatarUrl()
+                avatarUrl
         );
     }
 }

@@ -1,5 +1,6 @@
 package com.cscc.ideahub.service;
 
+import com.cscc.ideahub.common.AvatarUrlResolver;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.ForbiddenException;
 import com.cscc.ideahub.common.NotFoundException;
@@ -27,17 +28,20 @@ public class CommentService {
     private final IdeaRepository ideaRepository;
     private final IdeaService ideaService;
     private final UserRepository userRepository;
+    private final AvatarUrlResolver avatarUrls;
 
     public CommentService(
             CommentRepository commentRepository,
             IdeaRepository ideaRepository,
             IdeaService ideaService,
-            UserRepository userRepository
+            UserRepository userRepository,
+            AvatarUrlResolver avatarUrls
     ) {
         this.commentRepository = commentRepository;
         this.ideaRepository = ideaRepository;
         this.ideaService = ideaService;
         this.userRepository = userRepository;
+        this.avatarUrls = avatarUrls;
     }
 
     @Transactional(readOnly = true)
@@ -104,7 +108,7 @@ public class CommentService {
         return new CommentDto(
                 comment.getId(),
                 comment.getContent(),
-                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), author.getAvatarUrl()),
+                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), avatarUrls.resolve(author)),
                 comment.getCreatedAt(),
                 comment.getUpdatedAt()
         );
@@ -116,7 +120,7 @@ public class CommentService {
         return new AdminCommentDto(
                 comment.getId(),
                 comment.getContent(),
-                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), author.getAvatarUrl()),
+                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), avatarUrls.resolve(author)),
                 idea.getId(),
                 idea.getTitle(),
                 idea.getStatus(),

@@ -76,10 +76,14 @@ Check "login wrong password" (Call POST "/auth/login" @{ identifier = $m1; passw
 Check "login member1 by username" (Call POST "/auth/login" @{ identifier = $m1; password = $pw } $s1).Status 200
 Check "login member2 by email" (Call POST "/auth/login" @{ identifier = "$m2@test.com"; password = $pw } $s2).Status 200
 Check "login admin" (Call POST "/auth/login" @{ identifier = $AdminUser; password = $AdminPass } $sa).Status 200
-Check "/auth/me returns the user" (Call GET "/auth/me" $null $s1).Json.username $m1
+$r = Call GET "/auth/me" $null $s1
+Check "/auth/me returns the user" $r.Json.username $m1
+$mid = $r.Json.id
 Check "get profile" (Call GET "/profile" $null $s1).Status 200
 Check "update profile" (Call PUT "/profile" @{ username = $m1; fullName = "Test User"; bio = "Hello" } $s1).Status 200
-Check "http avatar rejected" (Call PUT "/profile" @{ username = $m1; avatarUrl = "http://x.com/a.png" } $s1).Status 400
+$r = Call PUT "/profile" @{ username = $m1; avatarUrl = "https://x.com/a.png" } $s1
+Check "update profile ignores avatarUrl" $r.Status 200
+Check "avatarUrl stays empty after ignored field" $r.Json.avatarUrl $null
 
 Write-Host "`n== Proposing ideas" -ForegroundColor Cyan
 $r = Call POST "/ideas" $idea $s1
@@ -119,6 +123,13 @@ Check "approved visible to visitor" (Call GET "/ideas/$id").Status 200
 Check "approved found by search" (Call GET "/ideas?search=$title").Json.totalElements 1
 Check "category filter" (Call GET "/ideas?category=EVENT&search=$title").Json.totalElements 1
 Check "popular sort accepted" (Call GET "/ideas?sort=popular").Status 200
+$r = Call GET "/users/$mid"
+Check "visitor reads public profile" $r.Status 200
+Check "public profile hides email" ($r.Text -match '"email"') False
+Check "public profile username" $r.Json.username $m1
+Check "feed filters by authorId" (Call GET "/ideas?authorId=$mid&search=$title").Json.totalElements 1
+Check "invalid authorId rejected" (Call GET "/ideas?authorId=0").Status 400
+Check "non-numeric authorId rejected" (Call GET "/ideas?authorId=abc").Status 400
 
 Write-Host "`n== Votes" -ForegroundColor Cyan
 Check "vote needs login" (Call PUT "/ideas/$id/vote").Status 401

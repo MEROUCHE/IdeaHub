@@ -1,5 +1,9 @@
 package com.cscc.ideahub;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,6 +15,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 public abstract class AbstractIntegrationTest {
+
+    protected static final Path AVATAR_DIR = createAvatarDir();
 
     @SuppressWarnings("resource")
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16")
@@ -31,8 +37,17 @@ public abstract class AbstractIntegrationTest {
         registry.add("app.admin.username", () -> "admin");
         registry.add("app.admin.email", () -> "admin@ideahub.test");
         registry.add("app.admin.password", () -> "test-admin-password-123");
+        registry.add("app.avatar.dir", () -> AVATAR_DIR.toString());
     }
 
     @Autowired
     protected MockMvc mockMvc;
+
+    private static Path createAvatarDir() {
+        try {
+            return Files.createTempDirectory("ideahub-avatars");
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
 }

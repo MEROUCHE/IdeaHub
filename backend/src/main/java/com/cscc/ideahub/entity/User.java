@@ -34,8 +34,11 @@ public class User {
     @Column(length = 500)
     private String bio;
 
-    @Column(name = "avatar_url", length = 500)
-    private String avatarUrl;
+    @Column(name = "avatar_file", length = 100)
+    private String avatarFile;
+
+    @Column(name = "avatar_updated_at")
+    private Instant avatarUpdatedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -109,12 +112,20 @@ public class User {
         this.bio = bio;
     }
 
-    public String getAvatarUrl() {
-        return avatarUrl;
+    public String getAvatarFile() {
+        return avatarFile;
     }
 
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
+    public void setAvatarFile(String avatarFile) {
+        this.avatarFile = avatarFile;
+    }
+
+    public Instant getAvatarUpdatedAt() {
+        return avatarUpdatedAt;
+    }
+
+    public void setAvatarUpdatedAt(Instant avatarUpdatedAt) {
+        this.avatarUpdatedAt = avatarUpdatedAt;
     }
 
     public Role getRole() {

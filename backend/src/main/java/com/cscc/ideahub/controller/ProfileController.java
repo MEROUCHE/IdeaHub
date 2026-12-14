@@ -3,17 +3,25 @@ package com.cscc.ideahub.controller;
 import com.cscc.ideahub.dto.ProfileDto;
 import com.cscc.ideahub.dto.UpdateProfileRequest;
 import com.cscc.ideahub.security.CurrentUser;
+import com.cscc.ideahub.service.AvatarService;
 import com.cscc.ideahub.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/profile")
@@ -21,10 +29,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProfileController {
 
     private final UserService userService;
+    private final AvatarService avatarService;
     private final CurrentUser currentUser;
 
-    public ProfileController(UserService userService, CurrentUser currentUser) {
+    public ProfileController(UserService userService, AvatarService avatarService, CurrentUser currentUser) {
         this.userService = userService;
+        this.avatarService = avatarService;
         this.currentUser = currentUser;
     }
 
@@ -43,5 +53,28 @@ public class ProfileController {
     })
     public ProfileDto updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
         return userService.updateProfile(currentUser.require().getId(), request);
+    }
+
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Upload or replace the profile photo")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Photo stored"),
+            @ApiResponse(responseCode = "400", description = "Missing, empty, unsupported or badly sized image"),
+            @ApiResponse(responseCode = "401", description = "Not authenticated"),
+            @ApiResponse(responseCode = "413", description = "File exceeds 2 MB")
+    })
+    public ProfileDto uploadAvatar(@RequestPart(name = "file", required = false) MultipartFile file) {
+        return avatarService.upload(currentUser.require().getId(), file);
+    }
+
+    @DeleteMapping("/avatar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete the profile photo")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Photo deleted"),
+            @ApiResponse(responseCode = "401", description = "Not authenticated")
+    })
+    public void deleteAvatar() {
+        avatarService.delete(currentUser.require().getId());
     }
 }

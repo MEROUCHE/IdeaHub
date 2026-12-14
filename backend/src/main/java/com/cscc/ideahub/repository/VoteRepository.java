@@ -1,5 +1,6 @@
 package com.cscc.ideahub.repository;
 
+import com.cscc.ideahub.entity.IdeaStatus;
 import com.cscc.ideahub.entity.Vote;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -13,6 +14,9 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
     boolean existsByUserIdAndIdeaId(Long userId, Long ideaId);
 
     long deleteByUserIdAndIdeaId(Long userId, Long ideaId);
+
+    @Query("SELECT COUNT(v) FROM Vote v WHERE v.idea.user.id = :userId AND v.idea.status = :status")
+    long countVotesForAuthorIdeas(@Param("userId") Long userId, @Param("status") IdeaStatus status);
 
     @Modifying
     @Query(value = """

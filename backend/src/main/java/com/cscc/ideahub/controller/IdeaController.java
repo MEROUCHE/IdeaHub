@@ -11,6 +11,7 @@ import com.cscc.ideahub.security.CurrentUser;
 import com.cscc.ideahub.security.UserPrincipal;
 import com.cscc.ideahub.service.IdeaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -48,12 +49,15 @@ public class IdeaController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Category category,
             @RequestParam(defaultValue = "recent") String sort,
+            @Parameter(description = "Only return approved ideas by this author")
+            @RequestParam(required = false) Long authorId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PaginationValidator.toPageable(page, size);
         Long viewerId = currentUser.getOptional().map(UserPrincipal::getId).orElse(null);
-        return ideaService.getPublicFeed(search, category, IdeaSort.fromParam(sort), viewerId, pageable);
+        return ideaService.getPublicFeed(
+                search, category, IdeaSort.fromParam(sort), authorId, viewerId, pageable);
     }
 
     @GetMapping("/{id}")

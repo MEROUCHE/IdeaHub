@@ -54,12 +54,26 @@ No Lombok. DTOs are Java records.
 | `JWT_SECRET` | Required outside `dev` | dev: `dev-only-ideahub-jwt-secret-key-minimum-32-chars` | HMAC signing secret, at least 32 characters. |
 | `JWT_EXPIRATION_MINUTES` | Optional | `1440` | Auth cookie and token lifetime in minutes. |
 | `COOKIE_SECURE` | Optional | `false` | Set `true` to mark the auth cookie `Secure` (HTTPS only). |
+| `AVATAR_DIR` | Optional | `./data/avatars` | Directory for uploaded profile photos (Docker sets `/data/avatars`). |
 | `ADMIN_USERNAME` | Required when no admin exists | dev: `admin` | Username of the initial admin. |
 | `ADMIN_EMAIL` | Required when no admin exists | dev: `admin@ideahub.local` | Email of the initial admin. |
 | `ADMIN_PASSWORD` | Required when no admin exists | dev: `dev-admin-password-123` | Password of the initial admin. |
 
 The `ADMIN_*` variables are only read when the database has no `ADMIN` user; if one exists,
 missing values are ignored.
+
+## Profile photos
+
+Members upload a photo with `POST /profile/avatar` (multipart part `file`). Only JPEG and PNG
+are accepted, at most 2 MB and between 64x64 and 4096x4096 pixels. The server stores a 256x256
+JPEG (EXIF orientation applied, centre-cropped, transparency flattened on white, quality 0.85).
+Photos are served publicly by `GET /users/{id}/avatar`; the computed `avatarUrl` fields point
+at that endpoint. `PUT /profile` no longer accepts an external `avatarUrl`.
+
+Files live under `AVATAR_DIR` (default `./data/avatars`, created at startup). In Docker they
+live in the `avatar_data` volume mounted at `/data/avatars`. Backups must include
+`avatar_data` together with the database volume; check the real volume name with
+`docker volume ls` (for example `ideahub_avatar_data`).
 
 ## Run the tests
 
@@ -81,14 +95,14 @@ first (or paste the cookie value into the `ideahub_token` security scheme).
 
 Base package: `com.cscc.ideahub`, organized by layer:
 
-- `controller` — REST endpoints: auth, profile, ideas, my ideas, admin ideas (with `AdminIdeaStatusFilter`), votes, comments, admin comments, admin stats.
-- `service` — business rules and transactions: `UserService`, `IdeaService`, `VoteService`, `CommentService`, `AdminStatsService`.
+- `controller` — REST endpoints: auth, profile (including avatar upload), public users, ideas, my ideas, admin ideas (with `AdminIdeaStatusFilter`), votes, comments, admin comments, admin stats.
+- `service` — business rules and transactions: `UserService`, `IdeaService`, `VoteService`, `CommentService`, `AdminStatsService`, `AvatarService`, `AvatarStorage`, `AvatarImageProcessor`.
 - `repository` — Spring Data repositories and the custom `IdeaQueryRepository` implementation.
 - `entity` — JPA entities and enums: `User`, `Role`, `Idea`, `IdeaStatus`, `Category`, `Vote`, `Comment`.
-- `dto` — request and response records: user/profile, idea, vote, comment and admin DTOs.
+- `dto` — request and response records: user/profile/public-profile, idea, vote, comment and admin DTOs.
 - `security` — JWT service and filter, current-user helper, user principal.
 - `config` — Spring Security, app properties, OpenAPI, initial admin seeding.
-- `common` — shared page response, pagination, errors, text and URL validation, `IdeaSort`.
+- `common` — shared page response, pagination, errors, text validation, `IdeaSort`, `AvatarUrlResolver`.
 
 ## Example requests
 

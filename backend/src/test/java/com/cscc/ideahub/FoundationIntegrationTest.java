@@ -21,8 +21,8 @@ class FoundationIntegrationTest extends AbstractIntegrationTest {
     @Test
     void contextLoadsAndMigrationRuns() throws Exception {
         assertThat(dataSource).isNotNull();
-        assertThat(flyway.info().applied()).hasSize(2);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().applied()).hasSize(3);
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.cscc.ideahub.repository;
 
+import com.cscc.ideahub.common.AvatarUrlResolver;
 import com.cscc.ideahub.common.IdeaSort;
 import com.cscc.ideahub.common.PageResponse;
 import com.cscc.ideahub.dto.AdminIdeaSummary;
@@ -21,9 +22,11 @@ import org.springframework.stereotype.Repository;
 public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
 
     private final EntityManager entityManager;
+    private final AvatarUrlResolver avatarUrls;
 
-    public IdeaQueryRepositoryImpl(EntityManager entityManager) {
+    public IdeaQueryRepositoryImpl(EntityManager entityManager, AvatarUrlResolver avatarUrls) {
         this.entityManager = entityManager;
+        this.avatarUrls = avatarUrls;
     }
 
     @Override
@@ -31,6 +34,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
             String search,
             Category category,
             IdeaSort sort,
+            Long authorId,
             Long viewerId,
             Pageable pageable
     ) {
@@ -39,6 +43,9 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
         StringBuilder where = new StringBuilder(" WHERE i.status = :status");
         if (category != null) {
             where.append(" AND i.category = :category");
+        }
+        if (authorId != null) {
+            where.append(" AND i.user.id = :authorId");
         }
         if (searchPattern != null) {
             where.append(" AND (i.title ILIKE :pattern ESCAPE '\\' OR i.description ILIKE :pattern ESCAPE '\\')");
@@ -58,7 +65,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                     u.id,
                     u.username,
                     u.fullName,
-                    u.avatarUrl,
+                    u.avatarUpdatedAt,
                     i.publishedAt,
                     (SELECT COUNT(v) FROM Vote v WHERE v.idea = i),
                     (SELECT COUNT(c) FROM Comment c WHERE c.idea = i),
@@ -77,6 +84,9 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
         if (category != null) {
             dataQuery.setParameter("category", category);
         }
+        if (authorId != null) {
+            dataQuery.setParameter("authorId", authorId);
+        }
         if (searchPattern != null) {
             dataQuery.setParameter("pattern", searchPattern);
         }
@@ -89,7 +99,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                         row.title(),
                         IdeaSummary.toExcerpt(row.description()),
                         row.category(),
-                        new AuthorDto(row.authorId(), row.authorUsername(), row.authorFullName(), row.authorAvatarUrl()),
+                        new AuthorDto(row.authorId(), row.authorUsername(), row.authorFullName(), avatarUrls.resolve(row.authorId(), row.authorAvatarUpdatedAt())),
                         row.publishedAt(),
                         row.voteCount(),
                         row.commentCount(),
@@ -102,6 +112,9 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
         countQuery.setParameter("status", IdeaStatus.APPROVED);
         if (category != null) {
             countQuery.setParameter("category", category);
+        }
+        if (authorId != null) {
+            countQuery.setParameter("authorId", authorId);
         }
         if (searchPattern != null) {
             countQuery.setParameter("pattern", searchPattern);
@@ -184,7 +197,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                     u.id,
                     u.username,
                     u.fullName,
-                    u.avatarUrl,
+                    u.avatarUpdatedAt,
                     i.createdAt,
                     i.publishedAt,
                     i.updatedAt,
@@ -213,7 +226,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                         row.status(),
                         row.featured(),
                         row.rejectionReason(),
-                        new AuthorDto(row.authorId(), row.authorUsername(), row.authorFullName(), row.authorAvatarUrl()),
+                        new AuthorDto(row.authorId(), row.authorUsername(), row.authorFullName(), avatarUrls.resolve(row.authorId(), row.authorAvatarUpdatedAt())),
                         row.createdAt(),
                         row.publishedAt(),
                         row.updatedAt(),
@@ -248,7 +261,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                     u.id,
                     u.username,
                     u.fullName,
-                    u.avatarUrl,
+                    u.avatarUpdatedAt,
                     i.createdAt,
                     i.publishedAt,
                     i.updatedAt,
@@ -277,7 +290,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
                 row.description(),
                 row.category(),
                 row.status(),
-                new AuthorDto(row.authorId(), row.authorUsername(), row.authorFullName(), row.authorAvatarUrl()),
+                new AuthorDto(row.authorId(), row.authorUsername(), row.authorFullName(), avatarUrls.resolve(row.authorId(), row.authorAvatarUpdatedAt())),
                 row.createdAt(),
                 row.publishedAt(),
                 row.updatedAt(),
@@ -312,7 +325,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
             Long authorId,
             String authorUsername,
             String authorFullName,
-            String authorAvatarUrl,
+            Instant authorAvatarUpdatedAt,
             Instant publishedAt,
             long voteCount,
             long commentCount,
@@ -331,7 +344,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
             Long authorId,
             String authorUsername,
             String authorFullName,
-            String authorAvatarUrl,
+            Instant authorAvatarUpdatedAt,
             Instant createdAt,
             Instant publishedAt,
             Instant updatedAt,
@@ -349,7 +362,7 @@ public class IdeaQueryRepositoryImpl implements IdeaQueryRepository {
             Long authorId,
             String authorUsername,
             String authorFullName,
-            String authorAvatarUrl,
+            Instant authorAvatarUpdatedAt,
             Instant createdAt,
             Instant publishedAt,
             Instant updatedAt,

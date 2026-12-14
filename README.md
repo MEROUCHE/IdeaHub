@@ -19,7 +19,7 @@ proxies `/api` to the backend.
 
 That one command builds and starts the database, the backend and the
 frontend. Stop with `docker compose down` (add `-v` to also delete the
-database volume).
+database and avatar volumes).
 
 ## URLs
 
@@ -48,6 +48,20 @@ template — never commit the real `.env`):
 | `ADMIN_EMAIL`             | Email of the initial admin                                     |
 | `ADMIN_PASSWORD`          | Password of the initial admin                                  |
 | `FRONTEND_PORT`           | Host port for the frontend service (default 8082)              |
+
+## Profile photos and backups
+
+Members upload a profile photo with `POST /api/profile/avatar` (JPEG or PNG,
+at most 2 MB; the API stores a 256x256 JPEG). In Docker the files are kept in
+the `avatar_data` volume mounted at `/data/avatars`, selected by
+`AVATAR_DIR=/data/avatars`. Confirm the real volume name with
+`docker volume ls` (it is `<project>_avatar_data`, for example
+`ideahub_avatar_data`).
+
+Backups must include both the database volume (`db_data`) and the
+`avatar_data` volume; restoring the database alone leaves photo URLs pointing
+at missing files. `PUT /api/profile` no longer accepts an external
+`avatarUrl`.
 
 ## Demo data and smoke tests
 

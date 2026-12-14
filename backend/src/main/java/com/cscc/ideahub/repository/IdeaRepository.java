@@ -12,4 +12,6 @@ public interface IdeaRepository extends JpaRepository<Idea, Long>, IdeaQueryRepo
     Optional<Idea> findWithUserById(Long id);
 
     long countByStatus(IdeaStatus status);
+
+    long countByUserIdAndStatus(Long userId, IdeaStatus status);
 }
