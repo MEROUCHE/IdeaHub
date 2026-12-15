@@ -87,11 +87,9 @@ function MemberProfilePage() {
               @{member.username ?? ""} · {roleLabel(member.role)}
               {joined ? <> · Member since {joined}</> : null}
             </p>
-            {member.bio ? (
-              <p className="mt-4 max-w-[65ch] whitespace-pre-wrap text-base text-ink/85">
-                {member.bio}
-              </p>
-            ) : null}
+            <p className="mt-4 max-w-[65ch] whitespace-pre-wrap text-base text-ink/85">
+              {member.bio ? member.bio : "No bio yet."}
+            </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <span className="rounded-full border border-ink bg-card px-3 py-1.5 font-mono text-xs text-ink">
                 {member.publishedIdeas ?? 0} published ideas

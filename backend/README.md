@@ -93,16 +93,16 @@ first (or paste the cookie value into the `ideahub_token` security scheme).
 
 ## Project structure
 
-Base package: `com.cscc.ideahub`, organized by layer:
+Base package: `com.cscc.ideahub`, organized by feature; each feature keeps its layers in subpackages:
 
-- `controller` — REST endpoints: auth, profile (including avatar upload), public users, ideas, my ideas, admin ideas (with `AdminIdeaStatusFilter`), votes, comments, admin comments, admin stats.
-- `service` — business rules and transactions: `UserService`, `IdeaService`, `VoteService`, `CommentService`, `AdminStatsService`, `AvatarService`, `AvatarStorage`, `AvatarImageProcessor`.
-- `repository` — Spring Data repositories and the custom `IdeaQueryRepository` implementation.
-- `entity` — JPA entities and enums: `User`, `Role`, `Idea`, `IdeaStatus`, `Category`, `Vote`, `Comment`.
-- `dto` — request and response records: user/profile/public-profile, idea, vote, comment and admin DTOs.
+- `user/` — accounts, login, profile, avatars and public profiles. `controller`: `AuthController`, `ProfileController`, `UserController`; `service`: `UserService`, `AvatarService`, `AvatarStorage`, `AvatarImageProcessor`; `repository`: `UserRepository`; `entity`: `User`, `Role`; `dto`: `UserDto`, `ProfileDto`, `PublicProfileDto`, `AuthorDto`, auth and profile requests.
+- `idea/` — ideas, feed and admin review. `controller`: `IdeaController`, `MyIdeasController`, `AdminIdeaController`, `AdminIdeaStatusFilter`; `service`: `IdeaService`; `repository`: `IdeaRepository`, `IdeaQueryRepository` and `IdeaQueryRepositoryImpl` (same package); `entity`: `Idea`, `IdeaStatus`, `Category`; `dto`: idea summaries, details, requests and `IdeaSort`.
+- `vote/` — `Vote`, `VoteRepository`, `VoteService`, `VoteController`, `VoteResponse`.
+- `comment/` — `Comment`, `CommentRepository`, `CommentService`, `CommentController`, `AdminCommentController`, comment DTOs.
+- `stats/` — `AdminStatsController`, `AdminStatsService`, `AdminStatsDto` (no entity or repository).
 - `security` — JWT service and filter, current-user helper, user principal.
 - `config` — Spring Security, app properties, OpenAPI, initial admin seeding.
-- `common` — shared page response, pagination, errors, text validation, `IdeaSort`, `AvatarUrlResolver`.
+- `common` — shared page response, pagination, errors, text validation, `AvatarUrlResolver`; only code used by several features.
 
 ## Example requests
 

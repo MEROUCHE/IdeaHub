@@ -13,8 +13,31 @@ Spring Boot REST API + PostgreSQL. Do not touch ../frontend or root files
 ## Stack
 Java 21, Spring Boot 3.x, Maven wrapper, PostgreSQL 16, Flyway, Spring Security
 (JWT in httpOnly cookie), Testcontainers for tests. No Lombok. DTOs are records.
-Base package: com.cscc.ideahub, organized by layer (controller, service,
-repository, entity, dto) with shared config, security and common packages.
+Base package: com.cscc.ideahub, organized by FEATURE with the layers as
+subpackages inside each feature (see the package layout section below).
+
+## Package layout (by feature)
+
+Never go back to layer-first packages (`controller/`, `service/`, ... at the base
+package). Each feature owns only the layer folders it needs:
+
+```
+user/     controller, service, repository, entity, dto   accounts, login, profile, avatars, public profiles
+idea/     controller, service, repository, entity, dto   ideas, feed, lifecycle, admin review, IdeaSort, AdminIdeaStatusFilter
+vote/     controller, service, repository, entity, dto   voting
+comment/  controller, service, repository, entity, dto   comments, admin comment moderation
+stats/    controller, service, dto                       admin dashboard counts (no entity/repository)
+```
+
+- `IdeaHubApplication` stays at the root; `config/`, `security/` and `common/`
+  keep their current contents.
+- `common/` is only for code shared by several features or by the framework.
+- New classes go into the owning feature's layer subpackage; if no feature fits,
+  put them in `common/` and record why in ASSUMPTIONS.md.
+- Test classes stay in `com.cscc.ideahub`; only their imports change.
+- When a class moves, update fully qualified names inside JPQL strings and any
+  other string, not just imports. Keep `IdeaQueryRepository` and
+  `IdeaQueryRepositoryImpl` in the same package.
 
 ## Profile photos and public profiles
 - Uploads only: JPEG or PNG, at most 2 MB, between 64x64 and 4096x4096.
@@ -30,6 +53,7 @@ repository, entity, dto) with shared config, security and common packages.
 
 ## Rules
 - Controller -> Service -> Repository. No business logic in controllers.
+- Package by feature, not by layer; inside a feature use controller/service/repository/entity/dto.
 - Never return entities from controllers; use DTOs.
 - All business rules are enforced in services and the database, never only in the UI.
 - Schema changes only through new Flyway migrations. Never edit an existing one.
@@ -45,3 +69,4 @@ repository, entity, dto) with shared config, security and common packages.
 - Phase 4 votes and comments: done
 - Phase 5 delivery: 5a OpenAPI documentation and 5b README/ASSUMPTIONS cleanup done; 5c Docker smoke test done by the owner
 - Profile photos (uploads) and public member profiles: done
+- Package reorganization by feature (layers inside each feature): done

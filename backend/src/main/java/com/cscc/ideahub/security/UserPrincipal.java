@@ -1,7 +1,7 @@
 package com.cscc.ideahub.security;
 
-import com.cscc.ideahub.entity.Role;
-import com.cscc.ideahub.entity.User;
+import com.cscc.ideahub.user.entity.Role;
+import com.cscc.ideahub.user.entity.User;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.security.core.GrantedAuthority;

@@ -5,6 +5,7 @@ import { commentKeys } from "@/features/comments/keys"
 import { authKeys } from "@/features/auth/keys"
 import type { UserDto } from "@/features/auth/useCurrentUser"
 import { ideaKeys, type ViewerId } from "@/features/ideas/keys"
+import { memberKeys } from "@/features/members/keys"
 import { profileKeys } from "@/features/profile/keys"
 import {
   toProfileRequestBody,
@@ -35,6 +36,7 @@ export function useUpdateProfile(viewerId: ViewerId) {
       )
       void queryClient.invalidateQueries({ queryKey: ideaKeys.root })
       void queryClient.invalidateQueries({ queryKey: commentKeys.root })
+      void queryClient.invalidateQueries({ queryKey: memberKeys.root })
       toast.success("Profile saved.")
     },
     onError: (error) => {

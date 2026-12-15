@@ -74,9 +74,7 @@ This file records every owner decision and implementation assumption beyond or c
 
 ## 7. Package Layout
 
-- **Layer packages**: The backend was regrouped from feature packages (`user`, `idea`, `vote`, `comment`, `stats`) into layer packages (`controller`, `service`, `repository`, `entity`, `dto`). Behaviour, REST paths, JSON payloads, database schema and test names are unchanged; only package declarations, imports and fully qualified names inside JPQL constructor expressions were updated. `IdeaHubApplication` stays in the root package, and `config`, `security` and `common` keep their names.
-- **`AdminIdeaStatusFilter`**: Lives in `controller` next to its only consumer, `AdminIdeaController`.
-- **`IdeaSort`**: Stays in `common` because the controller, the service and the feed query repository all use it.
+- **By feature**: See section 9 for the current package-by-feature layout, the full class-to-package mapping and the placement rules. The earlier layer-first regrouping (`controller`, `service`, `repository`, `entity`, `dto` at the base package) was superseded; nothing remains in those base packages.
 - **Tests**: Test classes remain in `com.cscc.ideahub`; only their imports changed.
 
 ## 8. Profile Photos & Public Profiles
@@ -93,3 +91,49 @@ This file records every owner decision and implementation assumption beyond or c
 - **Public profiles**: `GET /users/{id}` is public and returns `id`, `username`, `fullName`, `bio`, `avatarUrl`, `role`, `memberSince` (`createdAt`), `publishedIdeas` (count of `APPROVED` ideas) and `votesReceived` (votes on `APPROVED` ideas). Email and other private fields are never exposed; unknown users return `404`.
 - **Feed author filter**: `GET /ideas?authorId=<positive id>` returns only that author's approved ideas and combines with `search`, `category`, `sort`, `page` and `size`; featured ideas still come first. Zero, negative and non-numeric values return `400`. The existing feed query is reused.
 - **Docker volume**: `compose.yaml` mounts the named `avatar_data` volume at `/data/avatars` and sets `AVATAR_DIR=/data/avatars`. Backups must include this volume together with `db_data` (the real name is `<compose-project>_avatar_data`, e.g. `ideahub_avatar_data`).
+
+## 9. Package Layout: By Feature, Layers Inside
+
+- **Rule**: packages are grouped by FEATURE (`user`, `idea`, `vote`, `comment`, `stats`), and each feature has only the layer subfolders it needs: `controller`, `service`, `repository`, `entity`, `dto`. Do not go back to layer-first packages (`controller/`, `service/`, ... at the base package) and do not create cross-feature layer packages.
+- **Unchanged**: `IdeaHubApplication` stays at the root; `config/`, `security/` and `common/` keep their current contents. `common/` holds only code shared by several features or by the framework (errors, page response, pagination, text normalisation, avatar URL resolver).
+- **Test classes** stay in `com.cscc.ideahub`; only their imports change.
+- **Helper placement**: `IdeaSort` lives in `idea/dto` because it is the typed value of the feed's `sort` request parameter and is used by the controller, service and query repository. `AdminIdeaStatusFilter` lives in `idea/controller` because `AdminIdeaController` is its only consumer.
+- **`AvatarUrlResolver`** stays in `common` because `user` produces avatar URLs while `idea` and `comment` consume them.
+
+Full class-to-package mapping (the 69 main classes, including the 18 that do not move):
+
+| Package | Classes |
+| --- | --- |
+| `com.cscc.ideahub` | `IdeaHubApplication` |
+| `com.cscc.ideahub.config` | `AdminSeeder`, `AppProperties`, `OpenApiConfig`, `SecurityConfig` |
+| `com.cscc.ideahub.security` | `CurrentUser`, `JwtAuthFilter`, `JwtService`, `UserPrincipal` |
+| `com.cscc.ideahub.common` | `AvatarUrlResolver`, `BadRequestException`, `ConflictException`, `ForbiddenException`, `GlobalExceptionHandler`, `NotFoundException`, `PageResponse`, `PaginationValidator`, `TextNormalization` |
+| `com.cscc.ideahub.user.controller` | `AuthController`, `ProfileController`, `UserController` |
+| `com.cscc.ideahub.user.service` | `UserService`, `AvatarService`, `AvatarStorage`, `AvatarImageProcessor` |
+| `com.cscc.ideahub.user.repository` | `UserRepository` |
+| `com.cscc.ideahub.user.entity` | `User`, `Role` |
+| `com.cscc.ideahub.user.dto` | `UserDto`, `ProfileDto`, `PublicProfileDto`, `AuthorDto`, `LoginRequest`, `RegisterRequest`, `UpdateProfileRequest` |
+| `com.cscc.ideahub.idea.controller` | `IdeaController`, `MyIdeasController`, `AdminIdeaController`, `AdminIdeaStatusFilter` |
+| `com.cscc.ideahub.idea.service` | `IdeaService` |
+| `com.cscc.ideahub.idea.repository` | `IdeaRepository`, `IdeaQueryRepository`, `IdeaQueryRepositoryImpl` |
+| `com.cscc.ideahub.idea.entity` | `Idea`, `IdeaStatus`, `Category` |
+| `com.cscc.ideahub.idea.dto` | `IdeaSummary`, `IdeaDetail`, `MyIdeaSummary`, `AdminIdeaSummary`, `IdeaRequest`, `RejectIdeaRequest`, `IdeaSort` |
+| `com.cscc.ideahub.vote.controller` | `VoteController` |
+| `com.cscc.ideahub.vote.service` | `VoteService` |
+| `com.cscc.ideahub.vote.repository` | `VoteRepository` |
+| `com.cscc.ideahub.vote.entity` | `Vote` |
+| `com.cscc.ideahub.vote.dto` | `VoteResponse` |
+| `com.cscc.ideahub.comment.controller` | `CommentController`, `AdminCommentController` |
+| `com.cscc.ideahub.comment.service` | `CommentService` |
+| `com.cscc.ideahub.comment.repository` | `CommentRepository` |
+| `com.cscc.ideahub.comment.entity` | `Comment` |
+| `com.cscc.ideahub.comment.dto` | `CommentDto`, `CommentRequest`, `AdminCommentDto` |
+| `com.cscc.ideahub.stats.controller` | `AdminStatsController` |
+| `com.cscc.ideahub.stats.service` | `AdminStatsService` |
+| `com.cscc.ideahub.stats.dto` | `AdminStatsDto` |
+
+Cross-feature rules that follow from the mapping:
+
+- `user` may read the count queries in `idea`/`vote` repositories for the public profile; `idea`, `comment` and `vote` may use `user.entity` and `user.dto`.
+- JPA scans the whole base package, so entities and Spring Data repositories are still found. `IdeaQueryRepository` and `IdeaQueryRepositoryImpl` must stay in the same package for the custom fragment to work.
+- JPQL constructor expressions contain fully qualified names as strings; they are updated whenever a row record or DTO moves.

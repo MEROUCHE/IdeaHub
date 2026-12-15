@@ -33,18 +33,39 @@ Notes: Lombok is not required; use Java records for DTOs. Set `spring.jpa.hibern
 
 ## 4. Project structure
 
-Base package `com.cscc.ideahub`, organized by layer:
+Base package `com.cscc.ideahub`, organized by FEATURE, with the layers as subpackages inside each feature (never layer-first packages at the base package):
 
 ```
-config      SecurityConfig, OpenApiConfig, AdminSeeder, properties classes
-security    JwtService, JwtAuthFilter, CurrentUser, UserPrincipal
-common      exceptions, GlobalExceptionHandler, PageResponse, PaginationValidator, validation helpers, IdeaSort
-controller  AuthController, ProfileController, IdeaController, MyIdeasController, AdminIdeaController, AdminIdeaStatusFilter, VoteController, CommentController, AdminCommentController, AdminStatsController
-service     UserService, IdeaService, VoteService, CommentService, AdminStatsService
-repository  UserRepository, IdeaRepository, IdeaQueryRepository (+Impl), VoteRepository, CommentRepository
-entity      User, Role, Idea, IdeaStatus, Category, Vote, Comment
-dto         UserDto, ProfileDto, AuthorDto, IdeaSummary, IdeaDetail, MyIdeaSummary, AdminIdeaSummary, request records, VoteResponse, CommentDto, AdminCommentDto, AdminStatsDto
+IdeaHubApplication         application entry point (root)
+config                      SecurityConfig, OpenApiConfig, AdminSeeder, properties classes
+security                    JwtService, JwtAuthFilter, CurrentUser, UserPrincipal
+common                      exceptions, GlobalExceptionHandler, PageResponse, PaginationValidator, validation helpers, AvatarUrlResolver
+user/       controller      AuthController, ProfileController, UserController
+            service         UserService, AvatarService, AvatarStorage, AvatarImageProcessor
+            repository      UserRepository
+            entity          User, Role
+            dto             UserDto, ProfileDto, PublicProfileDto, AuthorDto, LoginRequest, RegisterRequest, UpdateProfileRequest
+idea/       controller      IdeaController, MyIdeasController, AdminIdeaController, AdminIdeaStatusFilter
+            service         IdeaService
+            repository      IdeaRepository, IdeaQueryRepository (+Impl, same package)
+            entity          Idea, IdeaStatus, Category
+            dto             IdeaSummary, IdeaDetail, MyIdeaSummary, AdminIdeaSummary, IdeaRequest, RejectIdeaRequest, IdeaSort
+vote/       controller      VoteController
+            service         VoteService
+            repository      VoteRepository
+            entity          Vote
+            dto             VoteResponse
+comment/    controller      CommentController, AdminCommentController
+            service         CommentService
+            repository      CommentRepository
+            entity          Comment
+            dto             CommentDto, CommentRequest, AdminCommentDto
+stats/      controller      AdminStatsController
+            service         AdminStatsService
+            dto             AdminStatsDto (no entity or repository)
 ```
+
+Each feature only keeps the layer subfolders it needs. Code that belongs to no single feature goes in `common/` and is recorded in `backend/ASSUMPTIONS.md`. Moving a class also means updating fully qualified names inside JPQL strings, not just imports.
 
 Layering: Controller (HTTP and validation) calls Service (rules, transactions, ownership checks) calls Repository. Never return entities from controllers. Services throw domain exceptions (NotFoundException, ForbiddenException, ConflictException) that GlobalExceptionHandler maps to HTTP responses. Use Instant for timestamps, `@Enumerated(EnumType.STRING)` for enums, and constructor injection everywhere.
 

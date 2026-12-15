@@ -149,6 +149,17 @@ describe("MemberProfilePage", () => {
     expect(seen[0]?.searchParams.get("authorId")).toBe("7")
   })
 
+  it("shows a placeholder when the member has no bio", async () => {
+    renderMember(VISITOR, "/members/7", [
+      http.get("*/api/users/7", () =>
+        HttpResponse.json({ ...MEMBER, bio: null }),
+      ),
+      http.get("*/api/ideas", () => HttpResponse.json(page([]))),
+    ])
+
+    expect(await screen.findByText("No bio yet.")).toBeInTheDocument()
+  })
+
   it("shows the Edit profile button only to the owner", async () => {
     renderMember(OWNER, "/members/7", [
       ...memberAndIdeas([makeIdea(1, "Repair cafe")]),

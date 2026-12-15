@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.cscc.ideahub.common.BadRequestException;
 import com.cscc.ideahub.common.NotFoundException;
-import com.cscc.ideahub.service.AvatarStorage;
+import com.cscc.ideahub.user.service.AvatarStorage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

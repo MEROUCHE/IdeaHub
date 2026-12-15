@@ -1,6 +1,6 @@
 package com.cscc.ideahub.common;
 
-import com.cscc.ideahub.entity.User;
+import com.cscc.ideahub.user.entity.User;
 import java.time.Instant;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

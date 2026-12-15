@@ -8,9 +8,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cscc.ideahub.entity.Role;
-import com.cscc.ideahub.repository.UserRepository;
-import com.cscc.ideahub.repository.VoteRepository;
+import com.cscc.ideahub.user.entity.Role;
+import com.cscc.ideahub.user.repository.UserRepository;
+import com.cscc.ideahub.vote.repository.VoteRepository;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;

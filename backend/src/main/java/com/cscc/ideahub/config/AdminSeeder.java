@@ -1,8 +1,8 @@
 package com.cscc.ideahub.config;
 
-import com.cscc.ideahub.entity.Role;
-import com.cscc.ideahub.entity.User;
-import com.cscc.ideahub.repository.UserRepository;
+import com.cscc.ideahub.user.entity.Role;
+import com.cscc.ideahub.user.entity.User;
+import com.cscc.ideahub.user.repository.UserRepository;
 import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -79,7 +79,7 @@ function renderProfile(
     http.get("*/api/profile", () => HttpResponse.json(profile)),
   )
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
   })
   const router = createMemoryRouter(appRoutes, {
     initialEntries: [path],
@@ -118,6 +118,61 @@ describe("ProfilePage", () => {
       screen.getByRole("heading", { name: "mehdi" }),
     ).toBeInTheDocument()
     expect(screen.getByText("@mehdi · Member")).toBeInTheDocument()
+  })
+
+  it("shows the saved bio on the public profile right after editing", async () => {
+    let savedBio = "Old bio"
+    server.use(
+      http.get("*/api/users/42", () =>
+        HttpResponse.json({
+          id: 42,
+          username: "mehdi",
+          fullName: "",
+          bio: savedBio,
+          avatarUrl: null,
+          role: "MEMBER",
+          memberSince: "2026-01-01T12:00:00.000Z",
+          publishedIdeas: 0,
+          votesReceived: 0,
+        }),
+      ),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json({
+          content: [],
+          page: 0,
+          size: 10,
+          totalElements: 0,
+          totalPages: 0,
+        }),
+      ),
+      http.put("*/api/profile", async ({ request }) => {
+        const body = (await request.json()) as { bio: string | null }
+        savedBio = body.bio ?? ""
+        return HttpResponse.json(makeProfile({ bio: body.bio ?? undefined }))
+      }),
+    )
+    const user = userEvent.setup()
+    const router = renderProfile(
+      MEMBER_USER,
+      makeProfile({ bio: "Old bio" }),
+      "/members/42",
+    )
+
+    expect(await screen.findByText("Old bio")).toBeInTheDocument()
+
+    await router.navigate("/profile")
+    const bio = await screen.findByLabelText("Biography")
+    await user.clear(bio)
+    await user.type(bio, "Building a repair cafe")
+    await user.click(screen.getByRole("button", { name: /save changes/i }))
+    await waitFor(() =>
+      expect(vi.mocked(toast.success)).toHaveBeenCalledWith("Profile saved."),
+    )
+
+    await router.navigate("/members/42")
+    expect(
+      await screen.findByText("Building a repair cafe"),
+    ).toBeInTheDocument()
   })
 
   it("shows Owner for an admin", async () => {

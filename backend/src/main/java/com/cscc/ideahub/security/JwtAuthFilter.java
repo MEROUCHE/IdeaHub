@@ -1,6 +1,6 @@
 package com.cscc.ideahub.security;
 
-import com.cscc.ideahub.repository.UserRepository;
+import com.cscc.ideahub.user.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;

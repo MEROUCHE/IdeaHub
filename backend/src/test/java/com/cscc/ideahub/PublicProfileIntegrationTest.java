@@ -7,8 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cscc.ideahub.entity.Role;
-import com.cscc.ideahub.repository.UserRepository;
+import com.cscc.ideahub.user.entity.Role;
+import com.cscc.ideahub.user.repository.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +65,32 @@ class PublicProfileIntegrationTest extends AbstractIntegrationTest {
                 .andReturn();
 
         assertThat(result.getResponse().getContentAsString()).doesNotContain("email");
+    }
+
+    @Test
+    void savedBioIsReturnedByProfileAndPublicProfile() throws Exception {
+        Cookie owner = registerAndLogin("profile_bio", "profile_bio@example.com");
+        String bio = "Building a repair cafe network";
+
+        mockMvc.perform(put("/api/profile").contextPath("/api").cookie(owner)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "profile_bio",
+                                  "fullName": "Bio Owner",
+                                  "bio": "Building a repair cafe network"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio").value(bio));
+
+        mockMvc.perform(get("/api/profile").contextPath("/api").cookie(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio").value(bio));
+
+        mockMvc.perform(get("/api/users/" + userId("profile_bio")).contextPath("/api"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio").value(bio));
     }
 
     @Test

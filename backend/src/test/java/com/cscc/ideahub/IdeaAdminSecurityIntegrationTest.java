@@ -7,13 +7,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cscc.ideahub.entity.Idea;
-import com.cscc.ideahub.entity.Role;
-import com.cscc.ideahub.entity.User;
-import com.cscc.ideahub.entity.Vote;
-import com.cscc.ideahub.repository.IdeaRepository;
-import com.cscc.ideahub.repository.UserRepository;
-import com.cscc.ideahub.repository.VoteRepository;
+import com.cscc.ideahub.idea.entity.Idea;
+import com.cscc.ideahub.idea.repository.IdeaRepository;
+import com.cscc.ideahub.user.entity.Role;
+import com.cscc.ideahub.user.entity.User;
+import com.cscc.ideahub.user.repository.UserRepository;
+import com.cscc.ideahub.vote.entity.Vote;
+import com.cscc.ideahub.vote.repository.VoteRepository;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
