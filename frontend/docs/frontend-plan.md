@@ -73,7 +73,8 @@ Look at the images in `frontend/design/` before building any component. The colo
 | `/ideas/:id` | Public | Back link, category tag, title, author, date, vote button, description, comments (form for members, log in prompt for visitors) | GET /ideas/{id}, GET and POST /ideas/{id}/comments, PUT and DELETE /ideas/{id}/vote |
 | `/login` | Guests | Welcome back split card with identifier and password | POST /auth/login |
 | `/join` | Guests | Join IdeaHub split card with username, email, password; on success go to /login with a toast | POST /auth/register |
-| `/profile` | Member | My profile: hero, avatar initials, name, @username and role, fields full name, username, email (read-only), biography, avatar URL, Save | GET and PUT /profile |
+| `/profile` | Member | My profile: hero, profile photo upload/remove section (JPEG/PNG, at most 2 MB), name, @username and role, a View public profile link, fields full name, username, email (read-only), biography, Save | GET and PUT /profile, POST and DELETE /profile/avatar |
+| `/members/:id` | Public | Public profile: photo, name, @username, role, member since, biography, published-idea and vote counts, the member's published ideas with voting and pagination; owners also see an Edit profile button | GET /users/{id}, GET /ideas?authorId={id} |
 | `/my-ideas` | Member | Own ideas with status badge, dates, vote and comment counts, rejection reason, Edit and Withdraw, and a Propose an idea button | GET /me/ideas, DELETE /ideas/{id} |
 | `/ideas/new` | Member | Propose an idea: lime hero, notice 'Every idea is reviewed by the owner before being published.', title with 0/120 counter, category select, description | POST /ideas |
 | `/my-ideas/:id/edit` | Member | Same form, prefilled; saving a published idea warns that it returns to review | GET and PUT /ideas/{id} |
@@ -98,13 +99,14 @@ Header states: a visitor sees the Feed pill, a Log in link and a Join button. A 
 - **Idea card:** left lime strip with a pin icon and 'Pinned by the owner' when isFeatured; category tag with icon; serif title with an arrow; two-line excerpt; author initials, name and published date; vote button (arrow up and count); comment count.
 - **Voting:** PUT or DELETE /ideas/{id}/vote with an optimistic update and rollback on error. A visitor who clicks goes to /login with a toast.
 - **Comments:** oldest first. Owners edit and delete their own, admins delete any. Show 'Edited' when updatedAt differs from createdAt.
+- **Profile photo:** choosing a file uploads it immediately (multipart part `file`, no manual Content-Type) after client-side checks (JPEG/PNG only, at most 2 MB) with a spinner overlay and disabled buttons while pending; success updates the profile and header caches and invalidates idea, comment and member queries. Removal asks for confirmation first. Author names on cards, idea detail, comments and admin screens link to `/members/{id}` (except in My ideas).
 - **My ideas:** status badges Pending (amber), Approved (green), Rejected (red), Archived (gray). Rejected ideas show the reason and an Edit and resubmit action. Withdraw asks for confirmation (approved ideas become archived; pending and rejected ones are deleted).
 - **Admin dashboard:** stats from /admin/stats; tabs Pending, Approved, Rejected, Archived, All map to status; the search box is debounced; table columns are Proposal (title, author, category), Status, Submitted, Actions. The review page offers Approve and Reject (dialog with a required reason) for pending ideas, and Pin or Unpin and Archive (with confirmation) for approved ones. Rejected and archived ideas have no actions.
 - Every list has loading skeletons, an empty state and an error state with a Retry button.
 
 ## 9. Validation (Zod, mirrors the backend)
 
-Username 3 to 30 characters (letters, digits, underscore, dot, hyphen); valid email; password 8 to 72; full name up to 100; biography up to 500; avatar URL https only, up to 500; idea title 3 to 120; description 10 to 5000; category required; comment 1 to 1000 after trimming; rejection reason 1 to 500.
+Username 3 to 30 characters (letters, digits, underscore, dot, hyphen); valid email; password 8 to 72; full name up to 100; biography up to 500; profile photo JPEG/PNG file, at most 2 MB; idea title 3 to 120; description 10 to 5000; category required; comment 1 to 1000 after trimming; rejection reason 1 to 500.
 
 ## 10. Project structure
 

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Pin } from "lucide-react"
 import { Link } from "react-router"
+import AuthorLink from "@/components/AuthorLink"
 import StatusBadge from "@/components/StatusBadge"
 import { Button } from "@/components/ui/button"
 import type { AdminIdeaSummary } from "@/features/admin/useAdminIdeas"
@@ -44,7 +45,12 @@ function AdminIdeasTable({ ideas }: AdminIdeasTableProps) {
                   ) : null}
                 </p>
                 <p className="mt-0.5 text-sm text-ink/70">
-                  {displayName(idea.author ?? {})} ·{" "}
+                  <AuthorLink
+                    authorId={idea.author?.id}
+                    name={displayName(idea.author ?? {})}
+                    className="text-sm"
+                  />{" "}
+                  ·{" "}
                   {idea.category
                     ? CATEGORY_INFO[idea.category].pluralLabel
                     : ""}

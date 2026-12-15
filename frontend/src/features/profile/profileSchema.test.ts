@@ -8,7 +8,6 @@ const VALID = {
   username: "amina",
   fullName: "Amina Kaci",
   bio: "Software engineer",
-  avatarUrl: "https://example.com/avatar.png",
 }
 
 describe("profileSchema", () => {
@@ -22,7 +21,6 @@ describe("profileSchema", () => {
         username: "amina",
         fullName: "",
         bio: "",
-        avatarUrl: "",
       }).success,
     ).toBe(true)
   })
@@ -50,39 +48,21 @@ describe("profileSchema", () => {
       profileSchema.safeParse({ ...VALID, bio: "a".repeat(501) }).success,
     ).toBe(false)
   })
-
-  it.each(["http://x.com/a.png", "ftp://x.com/a.png"])(
-    "rejects a non-https avatar URL: %s",
-    (avatarUrl) => {
-      expect(
-        profileSchema.safeParse({ ...VALID, avatarUrl }).success,
-      ).toBe(false)
-    },
-  )
-
-  it("accepts an uppercase HTTPS avatar URL", () => {
-    expect(
-      profileSchema.safeParse({ ...VALID, avatarUrl: "HTTPS://x.com/a.png" })
-        .success,
-    ).toBe(true)
-  })
 })
 
 describe("toProfileRequestBody", () => {
-  it("turns empty optional fields into null", () => {
-    expect(
-      toProfileRequestBody({
-        username: "amina",
-        fullName: "",
-        bio: "",
-        avatarUrl: "",
-      }),
-    ).toEqual({
+  it("turns empty optional fields into null and omits avatarUrl", () => {
+    const body = toProfileRequestBody({
+      username: "amina",
+      fullName: "",
+      bio: "",
+    })
+    expect(body).toEqual({
       username: "amina",
       fullName: null,
       bio: null,
-      avatarUrl: null,
     })
+    expect(body).not.toHaveProperty("avatarUrl")
   })
 
   it("keeps non-empty trimmed values", () => {

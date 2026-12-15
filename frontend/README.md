@@ -71,7 +71,8 @@ src/
     auth/         login/join pages, current-user/login/logout hooks, schemas
     ideas/        feed, detail, propose/edit form pages and hooks
     comments/     discussion queries and mutations
-    profile/      profile page, schema and hooks
+    profile/      profile page, photo upload/remove, schema and hooks
+    members/      public profile page (/members/:id) and hook
     my-ideas/     own-ideas list, edit page, withdraw mutation
     admin/        dashboard, review page, stats/table/comments panels
     styleguide/   dev-only component showcase at /styleguide
@@ -85,5 +86,10 @@ design/           mockups the UI is matched against
 ```
 
 Route-level code splitting keeps the feed, idea detail, login and join pages
-in the main bundle; admin, profile, my-ideas, edit and propose pages load on
-demand with a skeleton fallback.
+in the main bundle; admin, profile, public member profile, my-ideas, edit and
+propose pages load on demand with a skeleton fallback.
+
+Profile photos are uploaded from the profile page (JPEG/PNG, at most 2 MB)
+and removed after confirmation; the header avatar updates immediately. Every
+author name (idea cards, idea detail, comments, admin screens) links to the
+public profile at `/members/:id`.

@@ -6,6 +6,7 @@ import {
   ShieldAlert,
 } from "lucide-react"
 import { Link, useParams } from "react-router"
+import AuthorLink from "@/components/AuthorLink"
 import Avatar from "@/components/Avatar"
 import CategoryTag from "@/components/CategoryTag"
 import ErrorState from "@/components/ErrorState"
@@ -96,7 +97,11 @@ function IdeaDetailPage() {
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Avatar name={name} avatarUrl={author?.avatarUrl} size="sm" />
-          <span className="text-sm font-medium text-ink">{name}</span>
+          <AuthorLink
+            authorId={author?.id}
+            name={name}
+            className="text-sm font-medium"
+          />
           {showStatusBadge && status ? (
             <>
               <span aria-hidden="true">•</span>

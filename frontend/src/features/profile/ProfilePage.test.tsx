@@ -1,7 +1,15 @@
+import { File as NodeFile } from "node:buffer"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { http, HttpResponse } from "msw"
+import { delay, http, HttpResponse } from "msw"
+import { FormData as UndiciFormData } from "undici"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { toast } from "sonner"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -13,6 +21,14 @@ import { server } from "@/test/server"
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
+
+globalThis.FormData = UndiciFormData as unknown as typeof FormData
+
+function chooseFile(input: HTMLElement, file: NodeFile) {
+  fireEvent.change(input, {
+    target: { files: [file as unknown as File] },
+  })
+}
 
 const MEMBER_USER: UserDto = {
   id: 42,
@@ -151,7 +167,6 @@ describe("ProfilePage", () => {
             username: "amina2",
             fullName: "Amina Kaci",
             bio: undefined,
-            avatarUrl: undefined,
           }),
         )
       }),
@@ -171,7 +186,6 @@ describe("ProfilePage", () => {
         username: "amina2",
         fullName: "Amina Kaci",
         bio: null,
-        avatarUrl: null,
       }),
     )
     expect(vi.mocked(toast.success)).toHaveBeenCalledWith("Profile saved.")
@@ -238,6 +252,163 @@ describe("ProfilePage", () => {
       ),
     )
     expect(fullName).toHaveValue("New Name")
+  })
+
+  it("shows a View public profile link to the own public page", async () => {
+    renderProfile(MEMBER_USER, makeProfile())
+
+    const link = await screen.findByRole("link", {
+      name: "View public profile",
+    })
+    expect(link).toHaveAttribute("href", "/members/42")
+  })
+
+  it("rejects a non-JPEG/PNG file without sending a request", async () => {
+    let uploads = 0
+    server.use(
+      http.post("*/api/profile/avatar", () => {
+        uploads += 1
+        return HttpResponse.json(makeProfile())
+      }),
+    )
+    renderProfile(MEMBER_USER, makeProfile())
+
+    await screen.findByLabelText("Profile photo file")
+    const file = new NodeFile(["hello"], "notes.txt", { type: "text/plain" })
+    chooseFile(screen.getByLabelText("Profile photo file"), file)
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "Please choose a JPEG or PNG image.",
+      ),
+    )
+    expect(uploads).toBe(0)
+    expect(screen.queryByText("Avatar URL")).toBeNull()
+  })
+
+  it("rejects an image over 2 MB without sending a request", async () => {
+    let uploads = 0
+    server.use(
+      http.post("*/api/profile/avatar", () => {
+        uploads += 1
+        return HttpResponse.json(makeProfile())
+      }),
+    )
+    renderProfile(MEMBER_USER, makeProfile())
+
+    await screen.findByLabelText("Profile photo file")
+    const file = new NodeFile(["x".repeat(2 * 1024 * 1024 + 1)], "big.png", {
+      type: "image/png",
+    })
+    chooseFile(screen.getByLabelText("Profile photo file"), file)
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "The image is too large. The maximum size is 2 MB.",
+      ),
+    )
+    expect(uploads).toBe(0)
+  })
+
+  it("uploads a valid photo, toasts and updates the header avatar", async () => {
+    let uploads = 0
+    server.use(
+      http.post("*/api/profile/avatar", async () => {
+        uploads += 1
+        await delay(80)
+        return HttpResponse.json(
+          makeProfile({ avatarUrl: "/api/users/42/avatar?v=1" }),
+        )
+      }),
+    )
+    renderProfile(MEMBER_USER, makeProfile())
+
+    const input = await screen.findByLabelText("Profile photo file")
+    const uploadButton = screen.getByRole("button", { name: "Upload photo" })
+    const file = new NodeFile(["img"], "avatar.png", { type: "image/png" })
+    chooseFile(input, file)
+
+    expect(await screen.findByText("Updating photo")).toBeInTheDocument()
+    expect(uploadButton).toBeDisabled()
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.success)).toHaveBeenCalledWith("Photo updated."),
+    )
+    expect(uploads).toBe(1)
+    const menu = await screen.findByRole("button", {
+      name: /user menu for mehdi/i,
+    })
+    expect(menu.querySelector('img[src="/api/users/42/avatar?v=1"]')).not.toBeNull()
+
+    chooseFile(input, file)
+    await waitFor(() => expect(uploads).toBe(2))
+  })
+
+  it.each([
+    [400, "The image could not be read.", "The image could not be read."],
+    [
+      413,
+      "Too large",
+      "The image is too large. The maximum size is 2 MB.",
+    ],
+    [500, "Boom", "Could not update your photo. Please try again."],
+  ])("shows the right toast for an upload failing with %s", async (status, detail, expected) => {
+    server.use(
+      http.post("*/api/profile/avatar", () => problem(status, detail)),
+    )
+    renderProfile(MEMBER_USER, makeProfile())
+
+    await screen.findByLabelText("Profile photo file")
+    const file = new NodeFile(["img"], "avatar.png", { type: "image/png" })
+    chooseFile(screen.getByLabelText("Profile photo file"), file)
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(expected),
+    )
+  })
+
+  it("removes the photo only after confirmation and Cancel keeps it", async () => {
+    let deletes = 0
+    server.use(
+      http.delete("*/api/profile/avatar", () => {
+        deletes += 1
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const user = userEvent.setup()
+    renderProfile(
+      MEMBER_USER,
+      makeProfile({ avatarUrl: "/api/users/42/avatar?v=1" }),
+    )
+
+    const remove = await screen.findByRole("button", { name: "Remove photo" })
+    await user.click(remove)
+    expect(
+      await screen.findByRole("heading", { name: "Remove your photo?" }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("heading", { name: "Remove your photo?" }),
+      ).toBeNull(),
+    )
+    expect(deletes).toBe(0)
+
+    await user.click(remove)
+    await screen.findByRole("heading", { name: "Remove your photo?" })
+    const confirmButtons = screen.getAllByRole("button", {
+      name: "Remove photo",
+    })
+    await user.click(confirmButtons[confirmButtons.length - 1])
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.success)).toHaveBeenCalledWith("Photo removed."),
+    )
+    expect(deletes).toBe(1)
+    expect(
+      screen.queryByRole("button", { name: "Remove photo" }),
+    ).not.toBeInTheDocument()
   })
 
   it("redirects a visitor to login", async () => {

@@ -32,7 +32,7 @@ function UserMenu({ user, onSignOut }: UserMenuProps) {
           aria-label={`User menu for ${name}`}
           className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-ink bg-lavender py-1 pr-2.5 pl-1 text-sm font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
-          <Avatar name={name} avatarUrl={user.avatarUrl} size="sm" />
+          <Avatar name={name} avatarUrl={user.avatarUrl} size="sm" eager />
           <span className="hidden min-[640px]:inline">{name}</span>
           <ChevronDown className="size-4" aria-hidden="true" />
         </button>

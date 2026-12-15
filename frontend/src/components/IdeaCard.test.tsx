@@ -75,6 +75,31 @@ describe("IdeaCard", () => {
     ).toHaveAttribute("href", "/ideas/7")
   })
 
+  it("links the author name to the public profile, separate from the card link", async () => {
+    const user = userEvent.setup()
+    const onToggleVote = renderCard(createIdea({ hasVoted: false }))
+
+    const authorLink = screen.getByRole("link", { name: "Amina Kaci" })
+    expect(authorLink).toHaveAttribute("href", "/members/1")
+    expect(authorLink.className).toContain("z-10")
+
+    await user.click(authorLink)
+    expect(screen.getByTestId("path")).toHaveTextContent("/members/1")
+    expect(onToggleVote).not.toHaveBeenCalled()
+  })
+
+  it("clicking the card title still navigates to the idea", async () => {
+    const user = userEvent.setup()
+    renderCard(createIdea())
+
+    await user.click(
+      screen.getByRole("link", {
+        name: /a shared library of cscc learning resources/i,
+      }),
+    )
+    expect(screen.getByTestId("path")).toHaveTextContent("/ideas/7")
+  })
+
   it("calls the vote callback without navigating", async () => {
     const user = userEvent.setup()
     const onToggleVote = renderCard(createIdea({ hasVoted: false }))

@@ -2,9 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { ArrowRight, Loader2 } from "lucide-react"
 import { useEffect } from "react"
 import { useForm, type Path } from "react-hook-form"
+import { Link } from "react-router"
 import { toast } from "sonner"
 import { ApiError } from "@/api/client"
-import Avatar from "@/components/Avatar"
 import ErrorState from "@/components/ErrorState"
 import FormField from "@/components/FormField"
 import PageHero from "@/components/PageHero"
@@ -15,9 +15,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { useCurrentUser } from "@/features/auth/useCurrentUser"
 import { viewerIdFromUser } from "@/features/ideas/keys"
 import { getProblemFieldErrors } from "@/lib/formErrors"
-import { displayName } from "@/lib/format"
-import { roleLabel } from "@/lib/roles"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
+import ProfilePhotoSection from "@/features/profile/ProfilePhotoSection"
 import ProfileSkeleton from "@/features/profile/ProfileSkeleton"
 import {
   profileSchema,
@@ -30,7 +29,6 @@ const FIELD_ORDER: readonly Path<ProfileFormValues>[] = [
   "username",
   "fullName",
   "bio",
-  "avatarUrl",
 ]
 
 function ProfilePage() {
@@ -53,7 +51,7 @@ function ProfilePage() {
     resolver: zodResolver(profileSchema),
     mode: "onSubmit",
     reValidateMode: "onChange",
-    defaultValues: { username: "", fullName: "", bio: "", avatarUrl: "" },
+    defaultValues: { username: "", fullName: "", bio: "" },
   })
 
   useEffect(() => {
@@ -62,7 +60,6 @@ function ProfilePage() {
         username: profile.username ?? "",
         fullName: profile.fullName ?? "",
         bio: profile.bio ?? "",
-        avatarUrl: profile.avatarUrl ?? "",
       })
     }
   }, [profile, reset])
@@ -111,8 +108,6 @@ function ProfilePage() {
     }
   }
 
-  const name = profile ? displayName(profile) : ""
-
   return (
     <div>
       <PageHero
@@ -130,14 +125,16 @@ function ProfilePage() {
         </div>
       ) : (
         <div className="mt-6 rounded-[14px] border border-ink bg-card p-6 shadow-hard sm:p-8">
-          <div className="flex items-center gap-4">
-            <Avatar name={name} avatarUrl={profile.avatarUrl} size="lg" />
-            <div>
-              <h2 className="font-serif text-2xl font-bold text-ink">{name}</h2>
-              <p className="mt-1 font-mono text-sm text-ink/70">
-                @{profile.username ?? ""} · {roleLabel(profile.role)}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <ProfilePhotoSection profile={profile} viewerId={viewerId} />
+            {profile.id != null ? (
+              <Link
+                to={`/members/${profile.id}`}
+                className="inline-flex min-h-[40px] items-center rounded-full border border-ink bg-lavender px-4 text-sm font-medium text-ink hover:bg-lavender/70 focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+              >
+                View public profile
+              </Link>
+            ) : null}
           </div>
 
           <div className="my-6 border-t border-ink/15" />
@@ -203,21 +200,6 @@ function ProfilePage() {
                 id="bio"
                 rows={4}
                 className="rounded-[10px]"
-                disabled={pending}
-              />
-            </FormField>
-
-            <FormField
-              label="Avatar URL"
-              htmlFor="avatarUrl"
-              hint="Optional. Must start with https://"
-              error={errors.avatarUrl?.message}
-            >
-              <Input
-                {...register("avatarUrl")}
-                id="avatarUrl"
-                className="h-11 rounded-[10px]"
-                placeholder="https://example.com/avatar.png"
                 disabled={pending}
               />
             </FormField>

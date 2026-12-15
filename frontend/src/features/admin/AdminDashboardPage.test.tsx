@@ -279,7 +279,10 @@ describe("IdeaManagementCard", () => {
     expect(urls[0].searchParams.get("status")).toBe("PENDING")
     expect(urls[0].searchParams.get("page")).toBe("0")
     expect(urls[0].searchParams.get("size")).toBe("10")
-    expect(screen.getByText(/Ryen Haddad · Projects/)).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Ryen Haddad" }),
+    ).toHaveAttribute("href", "/members/9")
+    expect(screen.getByText(/· Projects/)).toBeInTheDocument()
     expect(screen.getByText("Dec 11, 2026")).toBeInTheDocument()
   })
 

@@ -17,6 +17,7 @@ export interface FeedApiParams {
   sort: FeedSort
   page: number
   size: number
+  authorId?: number
 }
 
 export const FEED_PAGE_SIZE = 10

@@ -240,6 +240,35 @@ describe("accessibility smoke tests", () => {
     await expectNoViolations(container)
   })
 
+  it("member profile page has no violations", async () => {
+    const { container } = renderPage("/members/42", null, [
+      http.get("*/api/users/42", () =>
+        HttpResponse.json({
+          id: 42,
+          username: "mehdi",
+          fullName: "Bouchachi Mehdi",
+          bio: "Software engineer",
+          avatarUrl: null,
+          role: "MEMBER",
+          memberSince: "2026-01-01T12:00:00.000Z",
+          publishedIdeas: 1,
+          votesReceived: 6,
+        }),
+      ),
+      http.get("*/api/ideas", () =>
+        HttpResponse.json({
+          content: [IDEA_SUMMARY],
+          page: 0,
+          size: 10,
+          totalElements: 1,
+          totalPages: 1,
+        }),
+      ),
+    ])
+    await screen.findByRole("heading", { name: "Bouchachi Mehdi" })
+    await expectNoViolations(container)
+  })
+
   it("review page has no violations", async () => {
     const { container } = renderPage("/admin/ideas/1", ADMIN, [
       http.get("*/api/ideas/1", () => HttpResponse.json(IDEA_DETAIL)),

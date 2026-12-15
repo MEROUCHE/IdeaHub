@@ -18,6 +18,9 @@ const AdminDashboardPage = lazy(
 )
 const AdminIdeaPage = lazy(() => import("@/features/admin/AdminIdeaPage"))
 const ProfilePage = lazy(() => import("@/features/profile/ProfilePage"))
+const MemberProfilePage = lazy(
+  () => import("@/features/members/MemberProfilePage"),
+)
 const MyIdeasPage = lazy(() => import("@/features/my-ideas/MyIdeasPage"))
 const EditIdeaPage = lazy(() => import("@/features/my-ideas/EditIdeaPage"))
 const ProposeIdeaPage = lazy(
@@ -35,6 +38,10 @@ export const appRoutes: RouteObject[] = [
     children: [
       { path: "/", element: <FeedPage /> },
       { path: "/ideas/:id", element: <IdeaDetailPage /> },
+      {
+        path: "/members/:id",
+        element: suspended(<MemberProfilePage />),
+      },
       {
         element: <GuestOnly />,
         children: [

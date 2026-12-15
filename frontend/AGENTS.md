@@ -43,3 +43,4 @@ No Redux. Fonts via @fontsource.
 - Phase 6 admin (all parts): done
 - Phase 7 quality (resilience, performance, accessibility, responsive, axe tests, consistency, docs): done
 - Phase 8 docker/compose wiring: done
+- Profile photos and public profiles (upload/remove, /members/:id, author links): done; mockup-less screens recorded in ASSUMPTIONS.md and awaiting owner review

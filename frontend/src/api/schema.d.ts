@@ -77,6 +77,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload or replace the profile photo */
+        post: operations["uploadAvatar"];
+        /** Delete the profile photo */
+        delete: operations["deleteAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ideas": {
         parameters: {
             query?: never;
@@ -249,6 +267,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a public member profile */
+        get: operations["getProfile_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a member's profile photo */
+        get: operations["getAvatar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/ideas": {
         parameters: {
             query?: never;
@@ -345,7 +397,6 @@ export interface components {
             username: string;
             fullName?: string;
             bio?: string;
-            avatarUrl?: string;
         };
         ProfileDto: {
             /** Format: int64 */
@@ -441,6 +492,22 @@ export interface components {
         };
         RejectIdeaRequest: {
             reason: string;
+        };
+        PublicProfileDto: {
+            /** Format: int64 */
+            id?: number;
+            username?: string;
+            fullName?: string;
+            bio?: string;
+            avatarUrl?: string;
+            /** @enum {string} */
+            role?: "MEMBER" | "ADMIN";
+            /** Format: date-time */
+            memberSince?: string;
+            /** Format: int64 */
+            publishedIdeas?: number;
+            /** Format: int64 */
+            votesReceived?: number;
         };
         MyIdeaSummary: {
             /** Format: int64 */
@@ -863,12 +930,93 @@ export interface operations {
             };
         };
     };
+    uploadAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Photo stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileDto"];
+                };
+            };
+            /** @description Missing, empty, unsupported or badly sized image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileDto"];
+                };
+            };
+            /** @description File exceeds 2 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileDto"];
+                };
+            };
+        };
+    };
+    deleteAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Photo deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getFeed: {
         parameters: {
             query?: {
                 search?: string;
                 category?: "PROJECT" | "EVENT" | "EDUCATION" | "COMMUNITY" | "OTHER";
                 sort?: string;
+                /** @description Only return approved ideas by this author */
+                authorId?: number;
                 page?: number;
                 size?: number;
             };
@@ -1248,6 +1396,68 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["IdeaDetail"];
+                };
+            };
+        };
+    };
+    getProfile_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Profile found */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfileDto"];
+                };
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfileDto"];
+                };
+            };
+        };
+    };
+    getAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description JPEG profile photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description User or photo not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };

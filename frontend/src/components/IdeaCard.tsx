@@ -1,6 +1,7 @@
 import { ArrowUpRight, MessageCircle, Pin } from "lucide-react"
 import { Link } from "react-router"
 import type { components } from "@/api/schema"
+import AuthorLink from "@/components/AuthorLink"
 import Avatar from "@/components/Avatar"
 import CategoryTag from "@/components/CategoryTag"
 import VoteButton from "@/components/VoteButton"
@@ -60,7 +61,11 @@ function IdeaCard({ idea, onToggleVote, votePending = false }: IdeaCardProps) {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Avatar name={name} avatarUrl={author?.avatarUrl} size="sm" />
-            <span className="text-sm text-ink">{name}</span>
+            <AuthorLink
+              authorId={author?.id}
+              name={name}
+              className="text-sm"
+            />
             {date ? (
               <>
                 <span aria-hidden="true">•</span>

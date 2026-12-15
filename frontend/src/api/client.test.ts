@@ -1,7 +1,13 @@
+import { File as NodeFile } from "node:buffer"
 import { http, HttpResponse } from "msw"
-import { describe, expect, it } from "vitest"
-import { ApiError, del, get } from "@/api/client"
+import { FormData as UndiciFormData } from "undici"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { ApiError, del, get, postForm } from "@/api/client"
 import { server } from "@/test/server"
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe("api client", () => {
   it("turns a ProblemDetail response into an ApiError", async () => {
@@ -41,5 +47,65 @@ describe("api client", () => {
     const result: unknown = await del("/ideas/1")
 
     expect(result).toBeUndefined()
+  })
+
+  it("postForm sends FormData without a manual Content-Type", async () => {
+    let seenInit: RequestInit | undefined
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: string, init?: RequestInit) => {
+        seenInit = init
+        return new Response(JSON.stringify({ id: 42, username: "mehdi" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      }),
+    )
+
+    const formData = new UndiciFormData()
+    formData.append(
+      "file",
+      new NodeFile(["x"], "avatar.png", { type: "image/png" }),
+    )
+    const result = await postForm<{ username?: string }>(
+      "/profile/avatar",
+      formData as unknown as FormData,
+    )
+
+    expect(result.username).toBe("mehdi")
+    const headers = new Headers(seenInit?.headers)
+    expect(headers.get("content-type")).toBeNull()
+    expect(seenInit?.body).toBe(formData)
+    expect(formData.get("file")).not.toBeNull()
+  })
+
+  it("postForm parses errors into an ApiError with path and method", async () => {
+    server.use(
+      http.post("*/api/profile/avatar", () =>
+        HttpResponse.json(
+          { status: 400, title: "Bad request", detail: "Invalid image" },
+          { status: 400 },
+        ),
+      ),
+    )
+
+    const formData = new UndiciFormData()
+    formData.append(
+      "file",
+      new NodeFile(["x"], "avatar.txt", { type: "text/plain" }),
+    )
+
+    const error: unknown = await postForm(
+      "/profile/avatar",
+      formData as unknown as FormData,
+    ).catch(
+      (caught: unknown) => caught,
+    )
+    expect(error).toBeInstanceOf(ApiError)
+    if (error instanceof ApiError) {
+      expect(error.status).toBe(400)
+      expect(error.path).toBe("/profile/avatar")
+      expect(error.method).toBe("POST")
+    }
   })
 })

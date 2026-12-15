@@ -22,5 +22,6 @@ export const ideaKeys = {
       params.sort,
       params.page,
       params.size,
+      params.authorId ?? "all",
     ] as const,
 }

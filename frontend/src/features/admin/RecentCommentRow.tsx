@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { Link } from "react-router"
 import { toast } from "sonner"
+import AuthorLink from "@/components/AuthorLink"
 import Avatar from "@/components/Avatar"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import StatusBadge from "@/components/StatusBadge"
@@ -43,7 +44,11 @@ function RecentCommentRow({ comment, viewerId }: RecentCommentRowProps) {
       <Avatar name={name} avatarUrl={comment.author?.avatarUrl} size="sm" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-medium text-ink">{name}</span>
+          <AuthorLink
+            authorId={comment.author?.id}
+            name={name}
+            className="text-sm font-medium"
+          />
           <span aria-hidden="true">•</span>
           <span className="text-sm text-ink/70">
             {formatDate(comment.createdAt ?? "")}

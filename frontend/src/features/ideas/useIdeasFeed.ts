@@ -20,6 +20,9 @@ export function useIdeasFeed(viewerId: ViewerId, params: FeedApiParams) {
       if (params.category) {
         searchParams.set("category", params.category)
       }
+      if (params.authorId != null) {
+        searchParams.set("authorId", String(params.authorId))
+      }
       searchParams.set("sort", params.sort)
       searchParams.set("page", String(params.page))
       searchParams.set("size", String(params.size))

@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import AuthorLink from "@/components/AuthorLink"
 import Avatar from "@/components/Avatar"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import FormField from "@/components/FormField"
@@ -98,7 +99,11 @@ function CommentItem({
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-medium text-ink">{name}</span>
+          <AuthorLink
+            authorId={comment.author?.id}
+            name={name}
+            className="text-sm font-medium"
+          />
           <span aria-hidden="true">•</span>
           <span className="text-sm text-ink/70">
             {formatDate(comment.createdAt ?? "")}

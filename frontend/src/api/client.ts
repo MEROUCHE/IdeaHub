@@ -53,6 +53,7 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
+  isFormData = false,
 ): Promise<T> {
   const hasBody = body !== undefined
   const response = await fetch(`/api${path}`, {
@@ -60,9 +61,11 @@ async function request<T>(
     credentials: "same-origin",
     headers: {
       Accept: "application/json",
-      ...(hasBody ? { "Content-Type": "application/json" } : {}),
+      ...(hasBody && !isFormData
+        ? { "Content-Type": "application/json" }
+        : {}),
     },
-    body: hasBody ? JSON.stringify(body) : undefined,
+    body: isFormData ? (body as FormData) : hasBody ? JSON.stringify(body) : undefined,
   })
 
   if (response.status === 204) {
@@ -84,6 +87,10 @@ export function get<T>(path: string): Promise<T> {
 
 export function post<T>(path: string, body?: unknown): Promise<T> {
   return request<T>("POST", path, body)
+}
+
+export function postForm<T>(path: string, formData: FormData): Promise<T> {
+  return request<T>("POST", path, formData, true)
 }
 
 export function put<T>(path: string, body?: unknown): Promise<T> {
