@@ -18,14 +18,16 @@ public record IdeaSummary(
         @JsonProperty("hasVoted") boolean hasVoted
 ) {
 
+    private static final int EXCERPT_MAX_LENGTH = 200;
+
     public static String toExcerpt(String description) {
         if (description == null) {
             return "";
         }
         String trimmed = description.trim();
-        if (trimmed.length() <= 200) {
+        if (trimmed.length() <= EXCERPT_MAX_LENGTH) {
             return trimmed;
         }
-        return trimmed.substring(0, 200) + "...";
+        return trimmed.substring(0, EXCERPT_MAX_LENGTH) + "...";
     }
 }

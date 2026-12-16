@@ -40,8 +40,8 @@ public class CommentController {
     @ApiResponse(responseCode = "404", description = "Idea not found or not visible")
     public PageResponse<CommentDto> getComments(
             @PathVariable("id") Long ideaId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_PAGE_VALUE) int page,
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_SIZE_VALUE) int size
     ) {
         Pageable pageable = PaginationValidator.toPageable(page, size);
         return commentService.getComments(ideaId, currentUser.getOptional().orElse(null), pageable);

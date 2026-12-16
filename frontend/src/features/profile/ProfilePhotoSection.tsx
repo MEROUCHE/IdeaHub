@@ -35,7 +35,7 @@ function ProfilePhotoSection({ profile, viewerId }: ProfilePhotoSectionProps) {
     if (!file) {
       return
     }
-    if (!ACCEPTED_TYPES.includes(file.type as (typeof ACCEPTED_TYPES)[number])) {
+    if (!ACCEPTED_TYPES.some((type) => type === file.type)) {
       toast.error("Please choose a JPEG or PNG image.")
       return
     }

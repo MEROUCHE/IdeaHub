@@ -33,8 +33,8 @@ public class MyIdeasController {
     @ApiResponse(responseCode = "401", description = "Not authenticated")
     public PageResponse<MyIdeaSummary> getMyIdeas(
             @RequestParam(required = false) IdeaStatus status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_PAGE_VALUE) int page,
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_SIZE_VALUE) int size
     ) {
         Pageable pageable = PaginationValidator.toPageable(page, size);
         return ideaService.getMyIdeas(currentUser.require().getId(), status, pageable);

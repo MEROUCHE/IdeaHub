@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Users")
 public class UserController {
 
+    private static final int AVATAR_CACHE_DAYS = 365;
+
     private final UserService userService;
     private final AvatarService avatarService;
 
@@ -49,7 +51,7 @@ public class UserController {
         AvatarService.AvatarImage avatar = avatarService.load(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_JPEG)
-                .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic().immutable())
+                .cacheControl(CacheControl.maxAge(AVATAR_CACHE_DAYS, TimeUnit.DAYS).cachePublic().immutable())
                 .eTag(avatar.etag())
                 .body(avatar.content());
     }

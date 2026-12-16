@@ -2,7 +2,7 @@ import { useState } from "react"
 import { initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-export type AvatarSize = "sm" | "md" | "lg" | "xl"
+type AvatarSize = "sm" | "md" | "lg" | "xl"
 
 interface AvatarProps {
   name: string

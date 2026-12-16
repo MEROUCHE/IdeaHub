@@ -49,12 +49,22 @@ stats/    controller, service, dto                       admin dashboard counts 
 
 ## Commands (run from this folder, Windows PowerShell)
 - Compile: ./mvnw -q compile
-- Tests:   ./mvnw verify
+- Tests:   ./mvnw verify (full checks: ./mvnw clean verify before finishing a task)
+- Warning check: compile main sources with `javac -Xlint:all` and keep 0 warnings.
 
 ## Rules
 - Controller -> Service -> Repository. No business logic in controllers.
 - Package by feature, not by layer; inside a feature use controller/service/repository/entity/dto.
 - Never return entities from controllers; use DTOs.
+- Keep the statement-count regression tests in `QueryCountIntegrationTest` green: every tested
+  endpoint must stay at a small constant number of SQL statements independent of page size.
+- Keep services/shared message constants in `common/ApiMessages`; do not duplicate user-facing
+  error strings. Read-only service methods stay `@Transactional(readOnly = true)`.
+- Index changes only through new Flyway migrations (never edit V1-V4); measure with EXPLAIN (ANALYZE)
+  before adding another index.
+- Keep `backend/Dockerfile` layered (extracted Spring Boot layers), run as the non-root `app` user
+  with `/data/avatars` writable, and keep container-aware JVM options through `JAVA_TOOL_OPTIONS`.
+- Aim for methods under ~40 lines and classes under ~300 lines; fix all `javac -Xlint:all` warnings.
 - All business rules are enforced in services and the database, never only in the UI.
 - Schema changes only through new Flyway migrations. Never edit an existing one.
 - No secrets in code. No Javadoc or license headers. No OpenAPI annotations until Phase 5.

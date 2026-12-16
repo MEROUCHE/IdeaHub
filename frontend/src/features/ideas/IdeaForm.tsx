@@ -1,24 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ArrowRight, Loader2 } from "lucide-react"
 import { useEffect } from "react"
-import { Controller, useForm, type Path } from "react-hook-form"
+import { useForm, type Path } from "react-hook-form"
 import { Link } from "react-router"
-import FormField from "@/components/FormField"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
+import IdeaFormFields from "@/features/ideas/IdeaFormFields"
 import {
   ideaSchema,
   type IdeaFormValues,
 } from "@/features/ideas/ideaSchema"
-import { CATEGORIES, CATEGORY_INFO } from "@/lib/categories"
+import { applyOrderedFieldErrors } from "@/lib/formErrors"
 
 const FIELD_ORDER: readonly Path<IdeaFormValues>[] = [
   "title",
@@ -27,7 +18,7 @@ const FIELD_ORDER: readonly Path<IdeaFormValues>[] = [
 ]
 
 interface IdeaFormProps {
-  initialValues?: IdeaFormValues
+  initialValues?: Partial<IdeaFormValues>
   submitLabel: string
   pending: boolean
   onSubmit: (values: IdeaFormValues) => Promise<void> | void
@@ -51,7 +42,6 @@ function IdeaForm({
     register,
     handleSubmit,
     control,
-    watch,
     setError,
     formState: { errors, isDirty },
   } = useForm<IdeaFormValues>({
@@ -61,7 +51,7 @@ function IdeaForm({
     defaultValues: {
       title: initialValues?.title ?? "",
       description: initialValues?.description ?? "",
-      category: initialValues?.category ?? ("" as IdeaFormValues["category"]),
+      category: initialValues?.category,
     },
   })
 
@@ -69,18 +59,10 @@ function IdeaForm({
     if (!serverErrors) {
       return
     }
-    let focused = false
-    for (const field of FIELD_ORDER) {
-      const message = serverErrors[field]
-      if (message) {
-        setError(field, { type: "server", message }, { shouldFocus: !focused })
-        focused = true
-      }
-    }
+    applyOrderedFieldErrors(serverErrors, FIELD_ORDER, setError, {
+      focusFirst: true,
+    })
   }, [serverErrors, setError])
-
-  const title = watch("title") ?? ""
-  const description = watch("description") ?? ""
 
   return (
     <form
@@ -94,73 +76,12 @@ function IdeaForm({
     >
       {notice}
 
-      <FormField
-        label="Idea title"
-        htmlFor="idea-title"
-        error={errors.title?.message}
-        counter={{ current: title.length, max: 120 }}
-      >
-        <Input
-          {...register("title")}
-          id="idea-title"
-          placeholder="e.g. Organize a monthly coding workshop"
-          className="h-11 rounded-[10px]"
-          disabled={pending}
-        />
-      </FormField>
-
-      <FormField
-        label="Category"
-        htmlFor="idea-category"
-        error={errors.category?.message}
-      >
-        {(helpers) => (
-          <Controller
-            control={control}
-            name="category"
-            render={({ field }) => (
-              <Select
-                value={field.value ?? ""}
-                onValueChange={field.onChange}
-                disabled={pending}
-              >
-                <SelectTrigger
-                  id={helpers.id}
-                  aria-invalid={helpers["aria-invalid"]}
-                  aria-describedby={helpers["aria-describedby"]}
-                  onBlur={field.onBlur}
-                  className="h-11 w-full rounded-[10px] border-ink bg-white"
-                >
-                  <SelectValue placeholder="Choose a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {CATEGORY_INFO[category].label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        )}
-      </FormField>
-
-      <FormField
-        label="Description"
-        htmlFor="idea-description"
-        error={errors.description?.message}
-        counter={{ current: description.length, max: 5000 }}
-      >
-        <Textarea
-          {...register("description")}
-          id="idea-description"
-          placeholder="What problem are you solving? How would your idea work? Who would benefit?"
-          rows={8}
-          className="rounded-[10px]"
-          disabled={pending}
-        />
-      </FormField>
+      <IdeaFormFields
+        register={register}
+        control={control}
+        errors={errors}
+        pending={pending}
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <Button

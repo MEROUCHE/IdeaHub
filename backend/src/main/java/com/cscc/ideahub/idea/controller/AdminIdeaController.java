@@ -50,8 +50,8 @@ public class AdminIdeaController {
             @RequestParam(defaultValue = "PENDING") String status,
             @Parameter(description = "Case-insensitive search over title, author username, and author full name")
             @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_PAGE_VALUE) int page,
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_SIZE_VALUE) int size
     ) {
         AdminIdeaStatusFilter filter = AdminIdeaStatusFilter.parse(status);
         Pageable pageable = PaginationValidator.toPageable(page, size);

@@ -5,7 +5,7 @@ import { authKeys } from "@/features/auth/keys"
 
 export type UserDto = components["schemas"]["UserDto"]
 
-export type CurrentUser = Omit<UserDto, "username" | "role"> & {
+type CurrentUser = Omit<UserDto, "username" | "role"> & {
   username: string
   role: NonNullable<UserDto["role"]>
 }

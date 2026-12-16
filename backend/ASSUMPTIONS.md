@@ -137,3 +137,11 @@ Cross-feature rules that follow from the mapping:
 - `user` may read the count queries in `idea`/`vote` repositories for the public profile; `idea`, `comment` and `vote` may use `user.entity` and `user.dto`.
 - JPA scans the whole base package, so entities and Spring Data repositories are still found. `IdeaQueryRepository` and `IdeaQueryRepositoryImpl` must stay in the same package for the custom fragment to work.
 - JPQL constructor expressions contain fully qualified names as strings; they are updated whenever a row record or DTO moves.
+
+## 10. Refactoring Decisions
+
+- **Search/query structure**: `IdeaQueryRepositoryImpl` keeps the custom fragment implementation and uses package-private `SearchPattern` for escaped `ILIKE ... ESCAPE '\'` patterns; JPQL mapping lives in `IdeaQueryMapper` with top-level `FeedRow`/`AdminRow`/`DetailRow`. Do not move custom fragment classes into different packages.
+- **V4 migration**: `V4__performance_indexes.sql` supersedes the older feed/vote indexes and adds admin ordering indexes plus `pg_trgm` GIN indexes on idea title/description. It is already applied; future changes need new migrations, never edits to V4.
+- **Query counts**: `QueryCountIntegrationTest` locks upper bounds per endpoint with Hibernate `Statistics` (`getPrepareStatementCount()`): 2 statements for public feed/detail, 3 for comment/my-ideas/admin/users, 5 for admin stats. Keep these bounds when changing queries; page-size checks verify constant counts.
+- **Shared messages**: user-facing error/validation strings used by both security and services live in `common/ApiMessages`; new shared strings should go there instead of being copied.
+- **Docker image**: `backend/Dockerfile` extracts Spring Boot layers (`dependencies`, `loader`, `snapshot-dependencies`, `application`) and runs as non-root user `app` (uid/gid 999) with `/data/avatars` owned by `app`. Fresh named volumes inherit that ownership; a pre-existing root-owned avatar volume needs a one-time `chown -R app:app /data/avatars` (done for `ideahub_avatar_data` in this environment). `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0` makes heap sizing container-aware.

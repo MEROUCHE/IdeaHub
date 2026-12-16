@@ -1,5 +1,4 @@
 import { Search } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
 import ErrorState from "@/components/ErrorState"
 import Pagination from "@/components/Pagination"
 import { Button } from "@/components/ui/button"
@@ -10,6 +9,8 @@ import { useAdminParams } from "@/features/admin/adminParams"
 import type { AdminStatusFilter } from "@/features/admin/keys"
 import { useAdminIdeas } from "@/features/admin/useAdminIdeas"
 import type { ViewerId } from "@/features/ideas/keys"
+import { useDebouncedSearchValue } from "@/lib/useDebouncedSearchValue"
+import { useScrollToList } from "@/lib/useScrollToList"
 import { cn } from "@/lib/utils"
 import { STATUSES, STATUS_ORDER } from "@/lib/status"
 
@@ -22,41 +23,10 @@ function IdeaManagementCard({ viewerId }: { viewerId: ViewerId }) {
   const { params, apiParams, setParams, clearFilters } = useAdminParams()
   const ideasQuery = useAdminIdeas(viewerId, apiParams)
 
-  const [localSearch, setLocalSearch] = useState(params.q)
-  const [previousQ, setPreviousQ] = useState(params.q)
-  if (previousQ !== params.q) {
-    setPreviousQ(params.q)
-    setLocalSearch(params.q)
-  }
+  const { value: localSearch, setValue: setLocalSearch } =
+    useDebouncedSearchValue(params.q, (q) => setParams({ q }))
 
-  useEffect(() => {
-    if (localSearch === params.q) {
-      return
-    }
-    const timeout = setTimeout(() => {
-      setParams({ q: localSearch })
-    }, 300)
-    return () => {
-      clearTimeout(timeout)
-    }
-  }, [localSearch, params.q, setParams])
-
-  const tableRef = useRef<HTMLDivElement>(null)
-  const isFirstRender = useRef(true)
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    tableRef.current?.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    })
-  }, [params.page])
+  const tableRef = useScrollToList<HTMLDivElement>([params.page])
 
   const ideas = ideasQuery.data?.content ?? []
   const totalPages = ideasQuery.data?.totalPages ?? 0

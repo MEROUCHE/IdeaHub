@@ -24,9 +24,6 @@ export default defineConfig({
           ) {
             return "vendor-react"
           }
-          if (id.includes("node_modules")) {
-            return "vendor"
-          }
         },
       },
     },

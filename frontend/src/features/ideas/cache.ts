@@ -5,6 +5,18 @@ import type { IdeaPage } from "@/features/ideas/useIdeasFeed"
 
 export type IdeaCacheSnapshot = ReadonlyArray<readonly [QueryKey, unknown]>
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null
+}
+
+function isIdeaPage(data: unknown): data is IdeaPage {
+  return isRecord(data) && Array.isArray(data.content)
+}
+
+function isIdeaSummary(data: unknown): data is IdeaSummary {
+  return isRecord(data) && typeof data.id === "number"
+}
+
 export function updateIdeaInCaches(
   queryClient: QueryClient,
   ideaId: number,
@@ -13,23 +25,18 @@ export function updateIdeaInCaches(
   queryClient.setQueriesData<unknown>(
     { queryKey: ideaKeys.root },
     (data: unknown) => {
-      if (!data || typeof data !== "object") {
-        return data
-      }
-      if (Array.isArray((data as IdeaPage).content)) {
-        const page = data as IdeaPage
+      if (isIdeaPage(data)) {
         let changed = false
-        const content = (page.content ?? []).map((idea) => {
+        const content = (data.content ?? []).map((idea) => {
           if (idea.id === ideaId) {
             changed = true
             return updater(idea)
           }
           return idea
         })
-        return changed ? { ...page, content } : data
+        return changed ? { ...data, content } : data
       }
-      const detail = data as IdeaSummary
-      return detail.id === ideaId ? updater(detail) : data
+      return isIdeaSummary(data) && data.id === ideaId ? updater(data) : data
     },
   )
 }

@@ -56,9 +56,7 @@ public class GlobalExceptionHandler {
         for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
             errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
-        ProblemDetail problem = buildProblem(HttpStatus.BAD_REQUEST, "Validation Failed", "Request validation failed");
-        problem.setProperty("errors", errors);
-        return problem;
+        return validationProblem(errors);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -69,9 +67,7 @@ public class GlobalExceptionHandler {
             String field = path.contains(".") ? path.substring(path.lastIndexOf('.') + 1) : path;
             errors.putIfAbsent(field, v.getMessage());
         });
-        ProblemDetail problem = buildProblem(HttpStatus.BAD_REQUEST, "Validation Failed", "Request validation failed");
-        problem.setProperty("errors", errors);
-        return problem;
+        return validationProblem(errors);
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
@@ -82,9 +78,7 @@ public class GlobalExceptionHandler {
             String key = paramName != null ? paramName : "parameter";
             result.getResolvableErrors().forEach(err -> errors.putIfAbsent(key, err.getDefaultMessage()));
         });
-        ProblemDetail problem = buildProblem(HttpStatus.BAD_REQUEST, "Validation Failed", "Request validation failed");
-        problem.setProperty("errors", errors);
-        return problem;
+        return validationProblem(errors);
     }
 
     @ExceptionHandler({
@@ -105,13 +99,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleAuthentication(AuthenticationException ex) {
         String detail = (ex.getMessage() != null && !ex.getMessage().isBlank())
                 ? ex.getMessage()
-                : "Authentication is required";
+                : ApiMessages.AUTHENTICATION_REQUIRED;
         return buildProblem(HttpStatus.UNAUTHORIZED, "Unauthorized", detail);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
-        return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", "You do not have permission to perform this action");
+        return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", ApiMessages.ACCESS_DENIED);
     }
 
     @ExceptionHandler(Exception.class)
@@ -123,6 +117,12 @@ public class GlobalExceptionHandler {
     public static ProblemDetail buildProblem(HttpStatus status, String title, String detail) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setTitle(title);
+        return problem;
+    }
+
+    private static ProblemDetail validationProblem(Map<String, String> errors) {
+        ProblemDetail problem = buildProblem(HttpStatus.BAD_REQUEST, "Validation Failed", "Request validation failed");
+        problem.setProperty("errors", errors);
         return problem;
     }
 }

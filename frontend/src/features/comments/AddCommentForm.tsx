@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import FormField from "@/components/FormField"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -9,6 +9,7 @@ import { commentFieldErrors } from "@/features/comments/mutationErrors"
 import { commentSchema, type CommentValues } from "@/features/comments/schemas"
 import { useAddComment } from "@/features/comments/useAddComment"
 import type { ViewerId } from "@/features/ideas/keys"
+import { COMMENT_MAX_LENGTH } from "@/lib/fieldLimits"
 
 interface AddCommentFormProps {
   ideaId: number
@@ -25,7 +26,7 @@ function AddCommentForm({ ideaId, viewerId }: AddCommentFormProps) {
     reset,
     setError,
     setFocus,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CommentValues>({
     resolver: zodResolver(commentSchema),
@@ -34,7 +35,7 @@ function AddCommentForm({ ideaId, viewerId }: AddCommentFormProps) {
     defaultValues: { content: "" },
   })
 
-  const content = watch("content") ?? ""
+  const content = useWatch({ control, name: "content" }) ?? ""
   const pending = addComment.isPending
 
   const onSubmit = async (values: CommentValues) => {
@@ -65,7 +66,7 @@ function AddCommentForm({ ideaId, viewerId }: AddCommentFormProps) {
           label="Add a comment"
           htmlFor="new-comment"
           error={errors.content?.message}
-          counter={{ current: content.length, max: 1000 }}
+          counter={{ current: content.length, max: COMMENT_MAX_LENGTH }}
         >
           <Textarea
             {...register("content")}

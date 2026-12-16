@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { ApiError, get } from "@/api/client"
+import { get } from "@/api/client"
+import { shouldRetryQuery } from "@/api/queryPolicy"
 import type { components } from "@/api/schema"
 import type { ViewerId } from "@/features/ideas/keys"
 import { myIdeasKeys, type MyIdeasListParams } from "@/features/my-ideas/keys"
@@ -20,15 +21,6 @@ export function useMyIdeas(viewerId: ViewerId, params: MyIdeasListParams) {
       return get<MyIdeasPage>(`/me/ideas?${searchParams.toString()}`)
     },
     placeholderData: keepPreviousData,
-    retry: (failureCount, error) => {
-      if (
-        error instanceof ApiError &&
-        error.status >= 400 &&
-        error.status < 500
-      ) {
-        return false
-      }
-      return failureCount < 3
-    },
+    retry: shouldRetryQuery,
   })
 }

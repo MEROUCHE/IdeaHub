@@ -1,5 +1,6 @@
 package com.cscc.ideahub.user.service;
 
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.BadRequestException;
 import com.cscc.ideahub.common.NotFoundException;
 import jakarta.annotation.PostConstruct;
@@ -57,11 +58,11 @@ public class AvatarStorage {
 
     public byte[] load(String fileName) {
         if (fileName == null || fileName.isBlank()) {
-            throw new NotFoundException("Avatar not found");
+            throw new NotFoundException(ApiMessages.AVATAR_NOT_FOUND);
         }
         Path path = resolve(fileName);
         if (!Files.isRegularFile(path)) {
-            throw new NotFoundException("Avatar not found");
+            throw new NotFoundException(ApiMessages.AVATAR_NOT_FOUND);
         }
         try {
             return Files.readAllBytes(path);

@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react"
 import { Link } from "react-router"
 import EmptyState from "@/components/EmptyState"
 import ErrorState from "@/components/ErrorState"
@@ -13,34 +12,24 @@ import { useFeedParams } from "@/features/ideas/feedParams"
 import { viewerIdFromUser } from "@/features/ideas/keys"
 import { useIdeasFeed } from "@/features/ideas/useIdeasFeed"
 import { useVoteAction } from "@/features/ideas/useVoteAction"
+import { useScrollToList } from "@/lib/useScrollToList"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
 function FeedPage() {
   useDocumentTitle("IdeaHub")
 
   const { params, apiParams, setParams, clearFilters } = useFeedParams()
-  const { user } = useCurrentUser()
+  const { user, isLoading: authLoading } = useCurrentUser()
   const viewerId = viewerIdFromUser(user)
-  const feed = useIdeasFeed(viewerId, apiParams)
+  const feed = useIdeasFeed(viewerId, apiParams, { enabled: !authLoading })
   const { handleToggleVote, isVotePending } = useVoteAction()
 
-  const listRef = useRef<HTMLDivElement>(null)
-  const isFirstRender = useRef(true)
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    listRef.current?.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    })
-  }, [params.page, params.q, params.category, params.sort])
+  const listRef = useScrollToList<HTMLDivElement>([
+    params.page,
+    params.q,
+    params.category,
+    params.sort,
+  ])
 
   const hasActiveFilters =
     params.q !== "" || params.category !== null || params.sort !== "popular"

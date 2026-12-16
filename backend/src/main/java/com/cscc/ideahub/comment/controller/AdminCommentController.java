@@ -28,8 +28,8 @@ public class AdminCommentController {
     @Operation(summary = "List comments across all ideas for moderation")
     @ApiResponse(responseCode = "403", description = "Admin access required")
     public PageResponse<AdminCommentDto> getComments(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_PAGE_VALUE) int page,
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_SIZE_VALUE) int size
     ) {
         Pageable pageable = PaginationValidator.toPageable(page, size);
         return commentService.getAdminComments(pageable);

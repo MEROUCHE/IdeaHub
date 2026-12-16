@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { ApiError, get } from "@/api/client"
+import { get } from "@/api/client"
+import { shouldRetryQuery } from "@/api/queryPolicy"
 import type { components } from "@/api/schema"
 import {
   adminKeys,
@@ -21,15 +22,6 @@ export function useAdminComments(
       get<AdminCommentsPage>(
         `/admin/comments?page=${params.page}&size=${params.size}`,
       ),
-    retry: (failureCount, error) => {
-      if (
-        error instanceof ApiError &&
-        error.status >= 400 &&
-        error.status < 500
-      ) {
-        return false
-      }
-      return failureCount < 3
-    },
+    retry: shouldRetryQuery,
   })
 }

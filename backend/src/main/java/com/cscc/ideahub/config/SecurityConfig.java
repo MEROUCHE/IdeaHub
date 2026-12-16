@@ -1,5 +1,6 @@
 package com.cscc.ideahub.config;
 
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.GlobalExceptionHandler;
 import com.cscc.ideahub.security.JwtAuthFilter;
 import com.cscc.ideahub.security.UserPrincipal;
@@ -51,9 +52,9 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
-                                writeProblem(response, HttpStatus.UNAUTHORIZED, "Unauthorized", "Authentication is required"))
+                                writeProblem(response, HttpStatus.UNAUTHORIZED, "Unauthorized", ApiMessages.AUTHENTICATION_REQUIRED))
                         .accessDeniedHandler((request, response, accessDeniedException) ->
-                                writeProblem(response, HttpStatus.FORBIDDEN, "Forbidden", "You do not have permission to perform this action"))
+                                writeProblem(response, HttpStatus.FORBIDDEN, "Forbidden", ApiMessages.ACCESS_DENIED))
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
@@ -68,7 +69,7 @@ public class SecurityConfig {
     public UserDetailsService userDetailsService(UserRepository userRepository) {
         return username -> userRepository.findByUsernameIgnoreCase(username)
                 .map(UserPrincipal::new)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> new UsernameNotFoundException(ApiMessages.USER_NOT_FOUND));
     }
 
     private void writeProblem(HttpServletResponse response, HttpStatus status, String title, String detail)

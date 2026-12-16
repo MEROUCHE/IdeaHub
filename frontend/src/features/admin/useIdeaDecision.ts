@@ -6,7 +6,7 @@ import { invalidateAdminData } from "@/features/admin/keys"
 import { ideaKeys, type ViewerId } from "@/features/ideas/keys"
 import type { IdeaDetail } from "@/features/ideas/useIdea"
 
-export type IdeaDecisionAction = "approve" | "reject" | "pin" | "unpin" | "archive"
+type IdeaDecisionAction = "approve" | "reject" | "pin" | "unpin" | "archive"
 
 export interface IdeaDecisionVariables {
   ideaId: number

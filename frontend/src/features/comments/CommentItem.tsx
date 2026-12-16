@@ -1,16 +1,10 @@
-import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
-import { useForm } from "react-hook-form"
 import AuthorLink from "@/components/AuthorLink"
 import Avatar from "@/components/Avatar"
 import ConfirmDialog from "@/components/ConfirmDialog"
-import FormField from "@/components/FormField"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { commentFieldErrors } from "@/features/comments/mutationErrors"
-import { commentSchema, type CommentValues } from "@/features/comments/schemas"
+import CommentEditForm from "@/features/comments/CommentEditForm"
 import { useDeleteComment } from "@/features/comments/useDeleteComment"
-import { useEditComment } from "@/features/comments/useEditComment"
 import type { CommentDto } from "@/features/comments/useComments"
 import type { ViewerId } from "@/features/ideas/keys"
 import { displayName, formatDate } from "@/lib/format"
@@ -32,24 +26,8 @@ function CommentItem({
 }: CommentItemProps) {
   const [editing, setEditing] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
-  const editComment = useEditComment(viewerId)
   const deleteComment = useDeleteComment(viewerId)
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    watch,
-    formState: { errors },
-  } = useForm<CommentValues>({
-    resolver: zodResolver(commentSchema),
-    mode: "onSubmit",
-    reValidateMode: "onChange",
-    defaultValues: { content: comment.content ?? "" },
-  })
-
-  const content = watch("content") ?? ""
   const name = displayName(comment.author ?? {})
   const isOwner =
     currentUserId != null &&
@@ -61,22 +39,6 @@ function CommentItem({
     comment.updatedAt != null &&
     comment.createdAt != null &&
     comment.updatedAt !== comment.createdAt
-
-  const onSave = async (values: CommentValues) => {
-    try {
-      await editComment.mutateAsync({
-        ideaId,
-        commentId: comment.id ?? 0,
-        content: values.content,
-      })
-      setEditing(false)
-    } catch (error) {
-      const fieldErrors = commentFieldErrors(error)
-      if (fieldErrors.content) {
-        setError("content", { type: "server", message: fieldErrors.content })
-      }
-    }
-  }
 
   const onDelete = async () => {
     try {
@@ -116,48 +78,13 @@ function CommentItem({
         </div>
 
         {editing ? (
-          <form
-            className="mt-2 space-y-3"
-            onSubmit={(event) => {
-              void handleSubmit(onSave)(event)
-            }}
-            noValidate
-          >
-            <FormField
-              label="Edit comment"
-              htmlFor={`comment-${comment.id ?? 0}`}
-              error={errors.content?.message}
-              counter={{ current: content.length, max: 1000 }}
-            >
-              <Textarea
-                {...register("content")}
-                rows={3}
-                autoFocus
-                disabled={editComment.isPending}
-              />
-            </FormField>
-            <div className="flex gap-2">
-              <Button
-                type="submit"
-                disabled={editComment.isPending}
-                className="border border-ink bg-ink text-cream hover:bg-ink/85"
-              >
-                Save
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={editComment.isPending}
-                onClick={() => {
-                  reset({ content: comment.content ?? "" })
-                  setEditing(false)
-                }}
-                className="border-ink bg-white text-ink hover:bg-lavender"
-              >
-                Cancel
-              </Button>
-            </div>
-          </form>
+          <CommentEditForm
+            comment={comment}
+            ideaId={ideaId}
+            viewerId={viewerId}
+            onDone={() => setEditing(false)}
+            onCancel={() => setEditing(false)}
+          />
         ) : (
           <>
             <p className="mt-1 whitespace-pre-wrap text-ink/85">

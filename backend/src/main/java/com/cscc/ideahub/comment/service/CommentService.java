@@ -5,6 +5,7 @@ import com.cscc.ideahub.comment.dto.CommentDto;
 import com.cscc.ideahub.comment.dto.CommentRequest;
 import com.cscc.ideahub.comment.entity.Comment;
 import com.cscc.ideahub.comment.repository.CommentRepository;
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.AvatarUrlResolver;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.ForbiddenException;
@@ -64,16 +65,9 @@ public class CommentService {
 
     @Transactional
     public CommentDto createComment(Long ideaId, UserPrincipal author, CommentRequest request) {
-        Idea idea = ideaRepository.findById(ideaId)
-                .orElseThrow(() -> new NotFoundException("Idea not found"));
-        if (idea.getStatus() == IdeaStatus.ARCHIVED) {
-            throw new ConflictException("Archived ideas cannot receive new comments");
-        }
-        if (idea.getStatus() != IdeaStatus.APPROVED) {
-            throw new NotFoundException("Idea not found");
-        }
+        Idea idea = findCommentableIdea(ideaId);
         User user = userRepository.findById(author.getId())
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.USER_NOT_FOUND));
         Comment saved = commentRepository.saveAndFlush(new Comment(user, idea, request.content()));
         return toDto(saved);
     }
@@ -99,34 +93,48 @@ public class CommentService {
         commentRepository.delete(comment);
     }
 
+    private Idea findCommentableIdea(Long ideaId) {
+        Idea idea = ideaRepository.findById(ideaId)
+                .orElseThrow(() -> new NotFoundException(ApiMessages.IDEA_NOT_FOUND));
+        if (idea.getStatus() == IdeaStatus.ARCHIVED) {
+            throw new ConflictException("Archived ideas cannot receive new comments");
+        }
+        if (idea.getStatus() != IdeaStatus.APPROVED) {
+            throw new NotFoundException(ApiMessages.IDEA_NOT_FOUND);
+        }
+        return idea;
+    }
+
     private Comment findComment(Long commentId) {
         return commentRepository.findWithUserById(commentId)
-                .orElseThrow(() -> new NotFoundException("Comment not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.COMMENT_NOT_FOUND));
     }
 
     private CommentDto toDto(Comment comment) {
-        User author = comment.getUser();
         return new CommentDto(
                 comment.getId(),
                 comment.getContent(),
-                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), avatarUrls.resolve(author)),
+                toAuthor(comment.getUser()),
                 comment.getCreatedAt(),
                 comment.getUpdatedAt()
         );
     }
 
     private AdminCommentDto toAdminDto(Comment comment) {
-        User author = comment.getUser();
         Idea idea = comment.getIdea();
         return new AdminCommentDto(
                 comment.getId(),
                 comment.getContent(),
-                new AuthorDto(author.getId(), author.getUsername(), author.getFullName(), avatarUrls.resolve(author)),
+                toAuthor(comment.getUser()),
                 idea.getId(),
                 idea.getTitle(),
                 idea.getStatus(),
                 comment.getCreatedAt(),
                 comment.getUpdatedAt()
         );
+    }
+
+    private AuthorDto toAuthor(User author) {
+        return AuthorDto.from(author, avatarUrls.resolve(author));
     }
 }

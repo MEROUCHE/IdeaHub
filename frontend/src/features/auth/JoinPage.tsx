@@ -10,6 +10,7 @@ import AuthSubmitButton from "@/features/auth/AuthSubmitButton"
 import { getAuthFieldErrors } from "@/features/auth/errors"
 import { registerSchema, type RegisterValues } from "@/features/auth/schemas"
 import { useRegister } from "@/features/auth/useRegister"
+import { applyOrderedFieldErrors } from "@/lib/formErrors"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
 const FIELD_ORDER: readonly Path<RegisterValues>[] = [
@@ -39,24 +40,23 @@ function JoinPage() {
     reValidateMode: "onChange",
   })
 
+  const loginPath = nextParam
+    ? `/login?next=${encodeURIComponent(nextParam)}`
+    : "/login"
+
   const onSubmit = async (values: RegisterValues) => {
     try {
       await registerMutation.mutateAsync(values)
       toast.success("Account created. You can log in now.")
-      const loginPath = nextParam
-        ? `/login?next=${encodeURIComponent(nextParam)}`
-        : "/login"
       void navigate(loginPath)
     } catch (error) {
       const { fieldErrors, message } = getAuthFieldErrors(error)
-      let firstField: Path<RegisterValues> | undefined
-      for (const field of FIELD_ORDER) {
-        const fieldMessage = fieldErrors[field]
-        if (fieldMessage) {
-          setError(field, { type: "server", message: fieldMessage })
-          firstField ??= field
-        }
-      }
+      const ordered = applyOrderedFieldErrors(
+        fieldErrors,
+        FIELD_ORDER,
+        setError,
+      )
+      const firstField = ordered[0]?.field
       if (firstField) {
         setFocus(firstField)
       } else {
@@ -66,9 +66,6 @@ function JoinPage() {
   }
 
   const pending = registerMutation.isPending
-  const loginPath = nextParam
-    ? `/login?next=${encodeURIComponent(nextParam)}`
-    : "/login"
 
   return (
     <AuthCard

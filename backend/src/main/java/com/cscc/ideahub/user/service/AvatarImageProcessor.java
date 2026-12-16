@@ -25,6 +25,7 @@ public class AvatarImageProcessor {
     private static final int MIN_DIMENSION = 64;
     private static final int OUTPUT_SIZE = 256;
     private static final float JPEG_QUALITY = 0.85f;
+    private static final String INVALID_IMAGE_MESSAGE = "File is not a valid image";
 
     public byte[] process(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -63,11 +64,11 @@ public class AvatarImageProcessor {
     private void validateImage(byte[] content) {
         try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(content))) {
             if (input == null) {
-                throw new BadRequestException("File is not a valid image");
+                throw new BadRequestException(INVALID_IMAGE_MESSAGE);
             }
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) {
-                throw new BadRequestException("File is not a valid image");
+                throw new BadRequestException(INVALID_IMAGE_MESSAGE);
             }
             ImageReader reader = readers.next();
             try {
@@ -79,16 +80,18 @@ public class AvatarImageProcessor {
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
                 if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-                    throw new BadRequestException("Image dimensions must not exceed 4096x4096");
+                    throw new BadRequestException(
+                            "Image dimensions must not exceed " + MAX_DIMENSION + "x" + MAX_DIMENSION);
                 }
                 if (width < MIN_DIMENSION || height < MIN_DIMENSION) {
-                    throw new BadRequestException("Image dimensions must be at least 64x64");
+                    throw new BadRequestException(
+                            "Image dimensions must be at least " + MIN_DIMENSION + "x" + MIN_DIMENSION);
                 }
             } finally {
                 reader.dispose();
             }
         } catch (IOException ex) {
-            throw new BadRequestException("File is not a valid image");
+            throw new BadRequestException(INVALID_IMAGE_MESSAGE);
         }
     }
 

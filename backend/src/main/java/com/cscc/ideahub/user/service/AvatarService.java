@@ -1,5 +1,6 @@
 package com.cscc.ideahub.user.service;
 
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.AvatarUrlResolver;
 import com.cscc.ideahub.common.NotFoundException;
 import com.cscc.ideahub.user.dto.ProfileDto;
@@ -61,7 +62,7 @@ public class AvatarService {
     public AvatarImage load(Long userId) {
         User user = findUser(userId);
         if (user.getAvatarFile() == null) {
-            throw new NotFoundException("Avatar not found");
+            throw new NotFoundException(ApiMessages.AVATAR_NOT_FOUND);
         }
         byte[] content = storage.load(user.getAvatarFile());
         return new AvatarImage(content, quote(user.getAvatarFile()));
@@ -69,7 +70,7 @@ public class AvatarService {
 
     private User findUser(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.USER_NOT_FOUND));
     }
 
     private static String quote(String value) {

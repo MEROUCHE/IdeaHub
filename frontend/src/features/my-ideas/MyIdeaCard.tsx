@@ -1,13 +1,10 @@
-import { ShieldAlert } from "lucide-react"
-import { useState } from "react"
 import { Link } from "react-router"
 import CategoryTag from "@/components/CategoryTag"
-import ConfirmDialog from "@/components/ConfirmDialog"
+import RejectionReasonNotice from "@/components/RejectionReasonNotice"
 import StatusBadge from "@/components/StatusBadge"
-import { Button } from "@/components/ui/button"
 import type { ViewerId } from "@/features/ideas/keys"
+import MyIdeaActions from "@/features/my-ideas/MyIdeaActions"
 import type { MyIdeaSummary } from "@/features/my-ideas/useMyIdeas"
-import { useWithdrawIdea } from "@/features/my-ideas/useWithdrawIdea"
 import { formatDate } from "@/lib/format"
 
 interface MyIdeaCardProps {
@@ -16,23 +13,8 @@ interface MyIdeaCardProps {
 }
 
 function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const withdraw = useWithdrawIdea(viewerId)
-
   const ideaId = idea.id ?? 0
   const status = idea.status
-  const isApproved = status === "APPROVED"
-  const confirmWithdraw = async () => {
-    if (!status) {
-      return
-    }
-    try {
-      await withdraw.mutateAsync({ ideaId, status })
-      setConfirmOpen(false)
-    } catch {
-      setConfirmOpen(true)
-    }
-  }
 
   const metaParts = [
     `Submitted ${formatDate(idea.createdAt ?? "")}`,
@@ -61,100 +43,14 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
       </p>
 
       {status === "REJECTED" && idea.rejectionReason ? (
-        <div className="mt-4 flex gap-3 rounded-[10px] border border-ink bg-cream p-4">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-ink bg-peach text-ink">
-            <ShieldAlert className="size-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h3 className="font-serif text-lg font-bold text-ink">
-              Reason from the owner
-            </h3>
-            <p className="mt-1 text-sm whitespace-pre-wrap text-ink/80">
-              {idea.rejectionReason}
-            </p>
-          </div>
-        </div>
+        <RejectionReasonNotice
+          reason={idea.rejectionReason}
+          titleAs="h3"
+          className="mt-4"
+        />
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="h-10 border-ink bg-white text-ink hover:bg-lavender"
-        >
-          <Link to={`/ideas/${ideaId}`}>View</Link>
-        </Button>
-
-        {status === "PENDING" ? (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-10 border-ink bg-white text-ink hover:bg-lavender"
-          >
-            <Link to={`/my-ideas/${ideaId}/edit`}>Edit</Link>
-          </Button>
-        ) : null}
-
-        {status === "REJECTED" ? (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-10 border-ink bg-white text-ink hover:bg-lavender"
-          >
-            <Link to={`/my-ideas/${ideaId}/edit`}>Edit and resubmit</Link>
-          </Button>
-        ) : null}
-
-        {isApproved ? (
-          <>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-10 border-ink bg-white text-ink hover:bg-lavender"
-            >
-              <Link to={`/my-ideas/${ideaId}/edit`}>Edit</Link>
-            </Button>
-            <span className="text-xs text-ink/70">
-              Editing sends it back for review.
-            </span>
-          </>
-        ) : null}
-
-        {status === "PENDING" ||
-        status === "REJECTED" ||
-        isApproved ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setConfirmOpen(true)}
-            className="ml-auto min-h-[40px] text-red-600 hover:bg-red-50 hover:text-red-700"
-          >
-            Withdraw
-          </Button>
-        ) : null}
-      </div>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title={isApproved ? "Withdraw this idea?" : "Delete this idea?"}
-        description={
-          isApproved
-            ? "It will leave the public feed and be archived. Votes and comments are kept."
-            : "This cannot be undone."
-        }
-        confirmLabel={isApproved ? "Withdraw idea" : "Delete idea"}
-        tone="danger"
-        pending={withdraw.isPending}
-        onConfirm={() => {
-          void confirmWithdraw()
-        }}
-      />
+      <MyIdeaActions ideaId={ideaId} status={status} viewerId={viewerId} />
     </article>
   )
 }

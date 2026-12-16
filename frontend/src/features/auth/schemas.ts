@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { PROFILE_FULL_NAME_MAX_LENGTH } from "@/lib/fieldLimits"
 
 export const loginSchema = z.object({
   identifier: z.string().trim().min(1, "Enter your username or email."),
@@ -25,7 +26,10 @@ export const registerSchema = z.object({
   fullName: z
     .string()
     .trim()
-    .max(100, "Full name must be at most 100 characters.")
+    .max(
+      PROFILE_FULL_NAME_MAX_LENGTH,
+      `Full name must be at most ${PROFILE_FULL_NAME_MAX_LENGTH} characters.`,
+    )
     .optional(),
 })
 

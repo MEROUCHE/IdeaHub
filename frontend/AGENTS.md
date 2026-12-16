@@ -18,14 +18,25 @@ No Redux. Fonts via @fontsource.
 
 ## Commands (run from this folder, Windows)
 - Dev: npm run dev (proxies /api to http://localhost:8080)
-- Check: npm run lint, npm run build, npm test
-- API types: npm run api:types
+- Check: npm run lint, npm run build, npm test (all three must pass with 0 lint warnings)
+- API types: npm run api:types (must leave `src/api/schema.d.ts` unchanged unless the contract changed)
 
 ## Rules
 - Auth is the httpOnly cookie. Never store tokens in localStorage.
 - No dangerouslySetInnerHTML. No any. No console.log.
-- DTO types come from the generated OpenAPI file, never hand-written.
-- Files under about 150 lines, one file per tool call. No license headers or long comments.
+- DTO types come from the generated OpenAPI file, never hand-written. Run
+  `npm run api:types` after contract changes and confirm `src/api/schema.d.ts` only changes then.
+- Keep files under about 150 lines, one file per tool call. No license headers or long comments.
+- Keep lint at 0 warnings (`npm run lint`); fix warnings in source, not by disabling rules.
+- Use the shared hooks/helpers instead of copying logic: `lib/searchParams` (`useUrlParams`),
+  `api/queryPolicy` (`shouldRetryQuery`), `lib/useDebouncedSearchValue`,
+  `lib/useScrollToList`, `lib/formErrors`, `lib/fieldLimits`, feature `cache.ts` helpers and
+  `features/profile/cache.ts`. Add tests for new shared hooks.
+- Keep the feed/request regression tests green (feed waits for `useCurrentUser` before querying;
+  no duplicate viewer-scoped requests; cache keys stay viewer-scoped).
+- Do not add a catch-all `vendor` manual chunk in `vite.config.ts`: lazy-only dependencies must stay
+  in lazy chunks. Keep route pages lazy (including login/join/detail) and fonts limited to the
+  latin subset/used weights (`src/fonts.css` + latin JetBrains Mono CSS).
 - Do only the step requested. Do not add libraries beyond the plan.
 - Run lint, build and test after each step, then stop.
 - Unclear? Choose the simplest option and add it to ASSUMPTIONS.md.

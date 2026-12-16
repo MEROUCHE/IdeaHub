@@ -1,6 +1,13 @@
-import { useMemo } from "react"
-import { useSearchParams } from "react-router"
 import { CATEGORIES, type Category } from "@/lib/categories"
+import {
+  buildSearchParams,
+  DEFAULT_PAGE_SIZE,
+  parseEnumParam,
+  parsePageParam,
+  parseStringParam,
+  toSearchParams,
+  useUrlParams,
+} from "@/lib/searchParams"
 
 export type FeedSort = "popular" | "recent"
 
@@ -20,7 +27,9 @@ export interface FeedApiParams {
   authorId?: number
 }
 
-export const FEED_PAGE_SIZE = 10
+export const FEED_PAGE_SIZE = DEFAULT_PAGE_SIZE
+
+const SORT_OPTIONS: readonly FeedSort[] = ["popular", "recent"]
 
 export const DEFAULT_FEED_PARAMS: FeedUrlParams = {
   q: "",
@@ -29,27 +38,15 @@ export const DEFAULT_FEED_PARAMS: FeedUrlParams = {
   page: 1,
 }
 
-const CATEGORY_SET = new Set<string>(CATEGORIES)
-
 export function parseFeedParams(
   search: string | URLSearchParams,
 ): FeedUrlParams {
-  const params =
-    typeof search === "string"
-      ? new URLSearchParams(search.startsWith("?") ? search.slice(1) : search)
-      : search
-
-  const rawCategory = params.get("category")
-  const rawPage = Number.parseInt(params.get("page") ?? "", 10)
-
+  const params = toSearchParams(search)
   return {
-    q: params.get("q")?.trim() ?? "",
-    category:
-      rawCategory && CATEGORY_SET.has(rawCategory)
-        ? (rawCategory as Category)
-        : null,
-    sort: params.get("sort") === "recent" ? "recent" : "popular",
-    page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,
+    q: parseStringParam(params, "q"),
+    category: parseEnumParam(params, "category", CATEGORIES, null),
+    sort: parseEnumParam(params, "sort", SORT_OPTIONS, "popular") ?? "popular",
+    page: parsePageParam(params),
   }
 }
 
@@ -64,28 +61,22 @@ export function toApiParams(params: FeedUrlParams): FeedApiParams {
 }
 
 export function buildFeedSearch(params: FeedUrlParams): string {
-  const searchParams = new URLSearchParams()
-  if (params.q) {
-    searchParams.set("q", params.q)
-  }
-  if (params.category) {
-    searchParams.set("category", params.category)
-  }
-  if (params.sort !== DEFAULT_FEED_PARAMS.sort) {
-    searchParams.set("sort", params.sort)
-  }
-  if (params.page !== DEFAULT_FEED_PARAMS.page) {
-    searchParams.set("page", String(params.page))
-  }
-  return searchParams.toString()
+  return buildSearchParams([
+    ["q", params.q],
+    ["category", params.category ?? undefined],
+    ["sort", params.sort !== DEFAULT_FEED_PARAMS.sort ? params.sort : undefined],
+    [
+      "page",
+      params.page !== DEFAULT_FEED_PARAMS.page ? String(params.page) : undefined,
+    ],
+  ])
 }
 
 export function withFeedParams(
   current: FeedUrlParams,
   patch: Partial<FeedUrlParams>,
 ): FeedUrlParams {
-  const filterChanged =
-    "q" in patch || "category" in patch || "sort" in patch
+  const filterChanged = "q" in patch || "category" in patch || "sort" in patch
   return {
     ...current,
     ...patch,
@@ -96,19 +87,12 @@ export function withFeedParams(
 }
 
 export function useFeedParams() {
-  const [searchParams, setSearchParams] = useSearchParams()
-
-  const params = useMemo(
-    () => parseFeedParams(searchParams),
-    [searchParams],
-  )
-  const apiParams = useMemo(() => toApiParams(params), [params])
-
-  const setParams = (patch: Partial<FeedUrlParams>) => {
-    const next = withFeedParams(params, patch)
-    const query = buildFeedSearch(next)
-    setSearchParams(query ? `?${query}` : "", { replace: true })
-  }
+  const { params, apiParams, setParams } = useUrlParams({
+    parse: parseFeedParams,
+    toApi: toApiParams,
+    build: buildFeedSearch,
+    patch: withFeedParams,
+  })
 
   const clearFilters = () => {
     setParams({ q: "", category: null, sort: "popular" })

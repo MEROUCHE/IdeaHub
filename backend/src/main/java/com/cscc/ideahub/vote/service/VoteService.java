@@ -1,5 +1,6 @@
 package com.cscc.ideahub.vote.service;
 
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.NotFoundException;
 import com.cscc.ideahub.idea.entity.Idea;
@@ -37,9 +38,9 @@ public class VoteService {
 
     private void requireVotableIdea(Long ideaId, boolean rejectArchived) {
         Idea idea = ideaRepository.findById(ideaId)
-                .orElseThrow(() -> new NotFoundException("Idea not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.IDEA_NOT_FOUND));
         if (idea.getStatus() == IdeaStatus.PENDING || idea.getStatus() == IdeaStatus.REJECTED) {
-            throw new NotFoundException("Idea not found");
+            throw new NotFoundException(ApiMessages.IDEA_NOT_FOUND);
         }
         if (rejectArchived && idea.getStatus() == IdeaStatus.ARCHIVED) {
             throw new ConflictException("Archived ideas cannot receive new votes");

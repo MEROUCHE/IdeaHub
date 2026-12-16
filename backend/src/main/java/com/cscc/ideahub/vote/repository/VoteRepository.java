@@ -11,8 +11,6 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
 
     long countByIdeaId(Long ideaId);
 
-    boolean existsByUserIdAndIdeaId(Long userId, Long ideaId);
-
     long deleteByUserIdAndIdeaId(Long userId, Long ideaId);
 
     @Query("SELECT COUNT(v) FROM Vote v WHERE v.idea.user.id = :userId AND v.idea.status = :status")

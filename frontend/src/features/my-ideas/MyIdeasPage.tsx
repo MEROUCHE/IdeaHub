@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react"
-import { useEffect, useRef } from "react"
 import { Link } from "react-router"
 import EmptyState from "@/components/EmptyState"
 import ErrorState from "@/components/ErrorState"
@@ -14,6 +13,7 @@ import MyIdeaCard from "@/features/my-ideas/MyIdeaCard"
 import StatusFilter from "@/features/my-ideas/StatusFilter"
 import { useMyIdeasParams } from "@/features/my-ideas/myIdeasParams"
 import { useMyIdeas } from "@/features/my-ideas/useMyIdeas"
+import { useScrollToList } from "@/lib/useScrollToList"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
 function MyIdeasPage() {
@@ -24,23 +24,7 @@ function MyIdeasPage() {
   const { params, apiParams, setParams, showAll } = useMyIdeasParams()
   const myIdeas = useMyIdeas(viewerId, apiParams)
 
-  const listRef = useRef<HTMLDivElement>(null)
-  const isFirstRender = useRef(true)
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    listRef.current?.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    })
-  }, [params.page, params.status])
+  const listRef = useScrollToList<HTMLDivElement>([params.page, params.status])
 
   const ideas = myIdeas.data?.content ?? []
   const totalPages = myIdeas.data?.totalPages ?? 0

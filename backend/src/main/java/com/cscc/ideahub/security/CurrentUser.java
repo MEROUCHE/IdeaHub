@@ -1,14 +1,12 @@
 package com.cscc.ideahub.security;
 
+import com.cscc.ideahub.common.ApiMessages;
 import java.util.Optional;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-/**
- * Resolves the authenticated {@link UserPrincipal} from the Spring Security context.
- */
 @Component
 public class CurrentUser {
 
@@ -22,6 +20,6 @@ public class CurrentUser {
 
     public UserPrincipal require() {
         return getOptional()
-                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Authentication is required"));
+                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException(ApiMessages.AUTHENTICATION_REQUIRED));
     }
 }

@@ -3,13 +3,12 @@ import {
   Children,
   cloneElement,
   isValidElement,
-  type ReactElement,
   type ReactNode,
 } from "react"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
-export interface FormFieldHelpers {
+interface FormFieldHelpers {
   id: string
   "aria-invalid": boolean
   "aria-describedby": string | undefined
@@ -55,8 +54,8 @@ function FormField({
     control = children(helpers)
   } else {
     const child = Children.only(children)
-    if (isValidElement(child)) {
-      const element = child as ReactElement<Record<string, unknown>>
+    if (isValidElement<Record<string, unknown>>(child)) {
+      const element = child
       const existingDescribedBy = element.props["aria-describedby"]
       const mergedDescribedBy = [
         typeof existingDescribedBy === "string" ? existingDescribedBy : undefined,

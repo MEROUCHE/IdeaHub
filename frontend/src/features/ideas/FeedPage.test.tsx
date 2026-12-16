@@ -147,6 +147,26 @@ describe("FeedPage", () => {
     expect(first.searchParams.get("size")).toBe("10")
   })
 
+  it("fetches the feed once after the current user resolves", async () => {
+    const requestedUrls: string[] = []
+    server.use(
+      http.get("*/api/auth/me", async () => {
+        await delay(30)
+        return HttpResponse.json(USER)
+      }),
+      http.get("*/api/ideas", ({ request }) => {
+        requestedUrls.push(request.url)
+        return HttpResponse.json(pageResponse([makeIdea()]))
+      }),
+    )
+    renderFeed()
+
+    expect(
+      await screen.findByText("A shared library of CSCC learning resources"),
+    ).toBeInTheDocument()
+    expect(requestedUrls).toHaveLength(1)
+  })
+
   it(
     "debounces search input into the URL and the request",
     async () => {

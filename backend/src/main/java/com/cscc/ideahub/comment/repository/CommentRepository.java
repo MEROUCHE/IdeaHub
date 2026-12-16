@@ -9,8 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
-    long countByIdeaId(Long ideaId);
-
     @EntityGraph(attributePaths = "user")
     Page<Comment> findByIdeaIdOrderByCreatedAtAscIdAsc(Long ideaId, Pageable pageable);
 

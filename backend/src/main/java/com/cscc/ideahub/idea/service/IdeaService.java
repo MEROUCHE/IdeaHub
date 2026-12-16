@@ -1,5 +1,6 @@
 package com.cscc.ideahub.idea.service;
 
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.BadRequestException;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.ForbiddenException;
@@ -54,14 +55,14 @@ public class IdeaService {
     public IdeaDetail getIdeaDetail(Long ideaId, UserPrincipal viewer) {
         Idea idea = findVisibleIdea(ideaId, viewer);
         Long viewerId = viewer != null ? viewer.getId() : null;
-        boolean canSeeReason = viewer != null && (viewer.isAdmin() || isOwner(idea, viewer));
+        boolean canSeeReason = canViewPrivateDetails(idea, viewer);
         return ideaRepository.findDetailById(ideaId, viewerId, canSeeReason);
     }
 
     @Transactional
     public IdeaDetail createIdea(Long userId, IdeaRequest request) {
         User author = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.USER_NOT_FOUND));
         Idea idea = new Idea(author, request.title(), request.description(), request.category());
         Idea saved = ideaRepository.saveAndFlush(idea);
         return ideaRepository.findDetailById(saved.getId(), userId, true);
@@ -183,20 +184,25 @@ public class IdeaService {
         return ideaRepository.findDetailById(ideaId, adminId, true);
     }
 
+    @Transactional(readOnly = true)
     public Idea findVisibleIdea(Long ideaId, UserPrincipal viewer) {
         Idea idea = findIdeaOrThrow(ideaId);
         if (idea.getStatus() == IdeaStatus.APPROVED) {
             return idea;
         }
-        if (viewer != null && (viewer.isAdmin() || isOwner(idea, viewer))) {
+        if (canViewPrivateDetails(idea, viewer)) {
             return idea;
         }
-        throw new NotFoundException("Idea not found");
+        throw new NotFoundException(ApiMessages.IDEA_NOT_FOUND);
     }
 
     private Idea findIdeaOrThrow(Long ideaId) {
         return ideaRepository.findWithUserById(ideaId)
-                .orElseThrow(() -> new NotFoundException("Idea not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.IDEA_NOT_FOUND));
+    }
+
+    private static boolean canViewPrivateDetails(Idea idea, UserPrincipal viewer) {
+        return viewer != null && (viewer.isAdmin() || isOwner(idea, viewer));
     }
 
     private static boolean isOwner(Idea idea, UserPrincipal user) {

@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface IdeaRepository extends JpaRepository<Idea, Long>, IdeaQueryRepository {
 
-    @EntityGraph(attributePaths = "user")   // use your field name for the author
+    @EntityGraph(attributePaths = "user")
     Optional<Idea> findWithUserById(Long id);
 
     long countByStatus(IdeaStatus status);

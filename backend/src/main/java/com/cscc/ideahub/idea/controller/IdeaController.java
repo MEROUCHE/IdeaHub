@@ -51,8 +51,8 @@ public class IdeaController {
             @RequestParam(defaultValue = "recent") String sort,
             @Parameter(description = "Only return approved ideas by this author")
             @RequestParam(required = false) Long authorId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_PAGE_VALUE) int page,
+            @RequestParam(defaultValue = PaginationValidator.DEFAULT_SIZE_VALUE) int size
     ) {
         Pageable pageable = PaginationValidator.toPageable(page, size);
         Long viewerId = currentUser.getOptional().map(UserPrincipal::getId).orElse(null);

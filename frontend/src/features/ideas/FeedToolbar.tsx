@@ -1,5 +1,4 @@
 import { Search } from "lucide-react"
-import { useEffect, useState } from "react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -9,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { FeedSort } from "@/features/ideas/feedParams"
+import { useDebouncedSearchValue } from "@/lib/useDebouncedSearchValue"
 
 interface FeedToolbarProps {
   searchValue: string
@@ -17,31 +17,18 @@ interface FeedToolbarProps {
   onSortChange: (sort: FeedSort) => void
 }
 
+function isFeedSort(value: string): value is FeedSort {
+  return value === "popular" || value === "recent"
+}
+
 function FeedToolbar({
   searchValue,
   onSearchChange,
   sort,
   onSortChange,
 }: FeedToolbarProps) {
-  const [localSearch, setLocalSearch] = useState(searchValue)
-  const [previousSearchValue, setPreviousSearchValue] = useState(searchValue)
-
-  if (previousSearchValue !== searchValue) {
-    setPreviousSearchValue(searchValue)
-    setLocalSearch(searchValue)
-  }
-
-  useEffect(() => {
-    if (localSearch === searchValue) {
-      return
-    }
-    const timeout = setTimeout(() => {
-      onSearchChange(localSearch)
-    }, 300)
-    return () => {
-      clearTimeout(timeout)
-    }
-  }, [localSearch, searchValue, onSearchChange])
+  const { value: localSearch, setValue: setLocalSearch } =
+    useDebouncedSearchValue(searchValue, onSearchChange)
 
   return (
     <>
@@ -61,7 +48,11 @@ function FeedToolbar({
 
       <Select
         value={sort}
-        onValueChange={(value) => onSortChange(value as FeedSort)}
+        onValueChange={(value) => {
+          if (isFeedSort(value)) {
+            onSortChange(value)
+          }
+        }}
       >
         <SelectTrigger
           aria-label="Sort ideas"

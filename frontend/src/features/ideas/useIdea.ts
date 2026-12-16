@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { ApiError, get } from "@/api/client"
+import { shouldRetryQuery } from "@/api/queryPolicy"
 import type { components } from "@/api/schema"
 import { ideaKeys, type ViewerId } from "@/features/ideas/keys"
 
@@ -10,16 +11,7 @@ export function useIdea(viewerId: ViewerId, ideaId: number) {
     queryKey: ideaKeys.detail(viewerId, ideaId),
     queryFn: () => get<IdeaDetail>(`/ideas/${ideaId}`),
     enabled: Number.isFinite(ideaId) && ideaId > 0,
-    retry: (failureCount, error) => {
-      if (
-        error instanceof ApiError &&
-        error.status >= 400 &&
-        error.status < 500
-      ) {
-        return false
-      }
-      return failureCount < 3
-    },
+    retry: shouldRetryQuery,
   })
 
   const notFound =

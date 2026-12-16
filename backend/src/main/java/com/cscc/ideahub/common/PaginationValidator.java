@@ -5,8 +5,8 @@ import org.springframework.data.domain.Pageable;
 
 public final class PaginationValidator {
 
-    public static final int DEFAULT_PAGE = 0;
-    public static final int DEFAULT_SIZE = 10;
+    public static final String DEFAULT_PAGE_VALUE = "0";
+    public static final String DEFAULT_SIZE_VALUE = "10";
     public static final int MAX_SIZE = 50;
 
     private PaginationValidator() {

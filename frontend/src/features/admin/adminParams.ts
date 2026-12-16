@@ -1,74 +1,70 @@
-import { useMemo } from "react"
-import { useSearchParams } from "react-router"
 import type {
   AdminIdeasListParams,
   AdminStatusFilter,
 } from "@/features/admin/keys"
+import {
+  buildSearchParams,
+  DEFAULT_PAGE_SIZE,
+  parseEnumParam,
+  parsePageParam,
+  parseStringParam,
+  toSearchParams,
+  useUrlParams,
+} from "@/lib/searchParams"
 import { STATUS_ORDER } from "@/lib/status"
 
-export interface AdminUrlParams {
+interface AdminUrlParams {
   status: AdminStatusFilter
   q: string
   page: number
 }
 
-export const ADMIN_PAGE_SIZE = 10
-
-export const DEFAULT_ADMIN_PARAMS: AdminUrlParams = {
+const DEFAULT_ADMIN_PARAMS: AdminUrlParams = {
   status: "PENDING",
   q: "",
   page: 1,
 }
 
-const STATUS_SET = new Set<string>([...STATUS_ORDER, "ALL"])
+const STATUS_FILTERS: readonly AdminStatusFilter[] = [...STATUS_ORDER, "ALL"]
 
-export function parseAdminParams(
+function parseAdminParams(
   search: string | URLSearchParams,
 ): AdminUrlParams {
-  const params =
-    typeof search === "string"
-      ? new URLSearchParams(search.startsWith("?") ? search.slice(1) : search)
-      : search
-
-  const rawStatus = params.get("status")
-  const rawPage = Number.parseInt(params.get("page") ?? "", 10)
-
+  const params = toSearchParams(search)
   return {
     status:
-      rawStatus && STATUS_SET.has(rawStatus)
-        ? (rawStatus as AdminStatusFilter)
-        : "PENDING",
-    q: params.get("q")?.trim() ?? "",
-    page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,
+      parseEnumParam(params, "status", STATUS_FILTERS, "PENDING") ?? "PENDING",
+    q: parseStringParam(params, "q"),
+    page: parsePageParam(params),
   }
 }
 
-export function toAdminApiParams(
-  params: AdminUrlParams,
-): AdminIdeasListParams {
+function toAdminApiParams(params: AdminUrlParams): AdminIdeasListParams {
   return {
     status: params.status,
     search: params.q ? params.q : undefined,
     page: params.page - 1,
-    size: ADMIN_PAGE_SIZE,
+    size: DEFAULT_PAGE_SIZE,
   }
 }
 
-export function buildAdminSearch(params: AdminUrlParams): string {
-  const searchParams = new URLSearchParams()
-  if (params.status !== DEFAULT_ADMIN_PARAMS.status) {
-    searchParams.set("status", params.status)
-  }
-  if (params.q) {
-    searchParams.set("q", params.q)
-  }
-  if (params.page !== DEFAULT_ADMIN_PARAMS.page) {
-    searchParams.set("page", String(params.page))
-  }
-  return searchParams.toString()
+function buildAdminSearch(params: AdminUrlParams): string {
+  return buildSearchParams([
+    [
+      "status",
+      params.status !== DEFAULT_ADMIN_PARAMS.status ? params.status : undefined,
+    ],
+    ["q", params.q],
+    [
+      "page",
+      params.page !== DEFAULT_ADMIN_PARAMS.page
+        ? String(params.page)
+        : undefined,
+    ],
+  ])
 }
 
-export function withAdminParams(
+function withAdminParams(
   current: AdminUrlParams,
   patch: Partial<AdminUrlParams>,
 ): AdminUrlParams {
@@ -83,16 +79,12 @@ export function withAdminParams(
 }
 
 export function useAdminParams() {
-  const [searchParams, setSearchParams] = useSearchParams()
-
-  const params = useMemo(() => parseAdminParams(searchParams), [searchParams])
-  const apiParams = useMemo(() => toAdminApiParams(params), [params])
-
-  const setParams = (patch: Partial<AdminUrlParams>) => {
-    const next = withAdminParams(params, patch)
-    const query = buildAdminSearch(next)
-    setSearchParams(query ? `?${query}` : "", { replace: true })
-  }
+  const { params, apiParams, setParams } = useUrlParams({
+    parse: parseAdminParams,
+    toApi: toAdminApiParams,
+    build: buildAdminSearch,
+    patch: withAdminParams,
+  })
 
   const clearFilters = () => {
     setParams({ status: "PENDING", q: "" })

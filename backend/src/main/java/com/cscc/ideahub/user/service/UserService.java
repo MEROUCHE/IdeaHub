@@ -1,5 +1,6 @@
 package com.cscc.ideahub.user.service;
 
+import com.cscc.ideahub.common.ApiMessages;
 import com.cscc.ideahub.common.AvatarUrlResolver;
 import com.cscc.ideahub.common.ConflictException;
 import com.cscc.ideahub.common.NotFoundException;
@@ -25,6 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserService {
 
+    private static final String INVALID_CREDENTIALS = "Invalid credentials";
+    private static final String USERNAME_TAKEN = "Username is already taken";
+    private static final String EMAIL_REGISTERED = "Email is already registered";
+
     private final UserRepository userRepository;
     private final IdeaRepository ideaRepository;
     private final VoteRepository voteRepository;
@@ -48,11 +53,11 @@ public class UserService {
     @Transactional
     public UserDto register(RegisterRequest request) {
         if (userRepository.existsByUsernameIgnoreCase(request.username())) {
-            throw new ConflictException("Username is already taken");
+            throw new ConflictException(USERNAME_TAKEN);
         }
         String normalizedEmail = request.email().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new ConflictException("Email is already registered");
+            throw new ConflictException(EMAIL_REGISTERED);
         }
 
         User user = new User(
@@ -64,8 +69,7 @@ public class UserService {
         );
 
         try {
-            User saved = userRepository.saveAndFlush(user);
-            return UserDto.from(saved, avatarUrls.resolve(saved));
+            return toUserDto(userRepository.saveAndFlush(user));
         } catch (DataIntegrityViolationException ex) {
             throw mapUniqueViolation(ex);
         }
@@ -75,24 +79,22 @@ public class UserService {
     public UserDto authenticate(LoginRequest request) {
         User user = userRepository.findByUsernameIgnoreCase(request.identifier())
                 .or(() -> userRepository.findByEmailIgnoreCase(request.identifier()))
-                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+                .orElseThrow(() -> new BadCredentialsException(INVALID_CREDENTIALS));
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid credentials");
+            throw new BadCredentialsException(INVALID_CREDENTIALS);
         }
-        return UserDto.from(user, avatarUrls.resolve(user));
+        return toUserDto(user);
     }
 
     @Transactional(readOnly = true)
     public UserDto getCurrentUser(Long userId) {
-        User user = findUser(userId);
-        return UserDto.from(user, avatarUrls.resolve(user));
+        return toUserDto(findUser(userId));
     }
 
     @Transactional(readOnly = true)
     public ProfileDto getProfile(Long userId) {
-        User user = findUser(userId);
-        return ProfileDto.from(user, avatarUrls.resolve(user));
+        return toProfileDto(findUser(userId));
     }
 
     @Transactional(readOnly = true)
@@ -119,7 +121,7 @@ public class UserService {
         userRepository.findByUsernameIgnoreCase(request.username())
                 .filter(existing -> !existing.getId().equals(userId))
                 .ifPresent(existing -> {
-                    throw new ConflictException("Username is already taken");
+                    throw new ConflictException(USERNAME_TAKEN);
                 });
 
         user.setUsername(request.username());
@@ -127,25 +129,33 @@ public class UserService {
         user.setBio(request.bio());
 
         try {
-            User saved = userRepository.saveAndFlush(user);
-            return ProfileDto.from(saved, avatarUrls.resolve(saved));
+            return toProfileDto(userRepository.saveAndFlush(user));
         } catch (DataIntegrityViolationException ex) {
             throw mapUniqueViolation(ex);
         }
     }
 
-    public User findUser(Long userId) {
+    private User findUser(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(ApiMessages.USER_NOT_FOUND));
+    }
+
+    private UserDto toUserDto(User user) {
+        return UserDto.from(user, avatarUrls.resolve(user));
+    }
+
+    private ProfileDto toProfileDto(User user) {
+        return ProfileDto.from(user, avatarUrls.resolve(user));
     }
 
     private ConflictException mapUniqueViolation(DataIntegrityViolationException ex) {
-        String message = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : "";
+        Throwable cause = ex.getMostSpecificCause();
+        String message = cause != null ? cause.getMessage() : null;
         if (message != null && message.contains("ux_users_email")) {
-            return new ConflictException("Email is already registered");
+            return new ConflictException(EMAIL_REGISTERED);
         }
         if (message != null && message.contains("ux_users_username")) {
-            return new ConflictException("Username is already taken");
+            return new ConflictException(USERNAME_TAKEN);
         }
         return new ConflictException("Username or email is already in use");
     }

@@ -49,26 +49,30 @@ function parseProblem(value: unknown, fallbackStatus: number): ProblemDetail {
   }
 }
 
+interface RequestPayload {
+  body?: unknown
+  formData?: FormData
+}
+
 async function request<T>(
   method: string,
   path: string,
-  body?: unknown,
-  isFormData = false,
+  payload: RequestPayload = {},
 ): Promise<T> {
+  const { body, formData } = payload
   const hasBody = body !== undefined
   const response = await fetch(`/api${path}`, {
     method,
     credentials: "same-origin",
     headers: {
       Accept: "application/json",
-      ...(hasBody && !isFormData
-        ? { "Content-Type": "application/json" }
-        : {}),
+      ...(hasBody && !formData ? { "Content-Type": "application/json" } : {}),
     },
-    body: isFormData ? (body as FormData) : hasBody ? JSON.stringify(body) : undefined,
+    body: formData ?? (hasBody ? JSON.stringify(body) : undefined),
   })
 
   if (response.status === 204) {
+    // 204 responses have no body; callers use void for these endpoints.
     return undefined as T
   }
 
@@ -78,6 +82,7 @@ async function request<T>(
     throw new ApiError(parseProblem(data, response.status), path, method)
   }
 
+  // The server payload is trusted to match the caller's generated DTO type.
   return data as T
 }
 
@@ -86,15 +91,15 @@ export function get<T>(path: string): Promise<T> {
 }
 
 export function post<T>(path: string, body?: unknown): Promise<T> {
-  return request<T>("POST", path, body)
+  return request<T>("POST", path, { body })
 }
 
 export function postForm<T>(path: string, formData: FormData): Promise<T> {
-  return request<T>("POST", path, formData, true)
+  return request<T>("POST", path, { formData })
 }
 
 export function put<T>(path: string, body?: unknown): Promise<T> {
-  return request<T>("PUT", path, body)
+  return request<T>("PUT", path, { body })
 }
 
 export function del<T>(path: string): Promise<T> {
