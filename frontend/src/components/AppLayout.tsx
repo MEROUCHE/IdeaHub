@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router"
+import { Outlet, useLocation, useNavigate } from "react-router"
 import Footer from "@/components/Footer"
 import Header from "@/components/Header"
 import ScrollToTop from "@/components/ScrollToTop"
@@ -9,6 +9,7 @@ function AppLayout() {
   const { user, isLoading } = useCurrentUser()
   const logout = useLogout()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleSignOut = () => {
     logout.mutate(undefined, {
@@ -33,7 +34,9 @@ function AppLayout() {
         tabIndex={-1}
         className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-10 outline-none"
       >
-        <Outlet />
+        <div key={location.pathname} className="motion-route-in">
+          <Outlet />
+        </div>
       </main>
       <Footer />
     </div>

@@ -87,6 +87,10 @@
     --chart-4: var(--ink);
     --chart-5: var(--cream);
     --radius: 0.875rem;
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 250ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --sidebar: var(--cream);
     --sidebar-foreground: var(--ink);
     --sidebar-primary: var(--ink);
@@ -141,6 +145,69 @@
   html {
     @apply font-sans;
     }
+}
+
+@keyframes motion-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes motion-rise-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+}
+
+@keyframes motion-highlight {
+    0% { box-shadow: 0 0 0 3px var(--lime), 0 3px 0 0 var(--ink); }
+    100% { box-shadow: 0 0 0 3px transparent, 0 3px 0 0 var(--ink); }
+}
+
+.motion-fade-in {
+    animation: motion-fade-in var(--motion-base) var(--motion-ease) both;
+}
+
+.motion-route-in {
+    animation: motion-fade-in 150ms var(--motion-ease) both;
+}
+
+.motion-rise-in {
+    animation: motion-rise-in var(--motion-base) var(--motion-ease) both;
+}
+
+.motion-pop {
+    display: inline-block;
+    animation: motion-pop 180ms var(--motion-ease);
+}
+
+.motion-card-hover {
+    transition: transform 150ms var(--motion-ease), box-shadow 150ms var(--motion-ease);
+}
+
+.motion-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 0 var(--ink);
+}
+
+.motion-highlight {
+    animation: motion-highlight 900ms var(--motion-ease) both;
+}
+
+[data-slot="dialog-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="dialog-overlay"] {
+    animation-duration: 150ms;
+}
+
+[data-slot="dialog-content"][data-closed],
+[data-slot="dropdown-menu-content"][data-closed],
+[data-slot="dialog-overlay"][data-closed] {
+    animation-duration: 100ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

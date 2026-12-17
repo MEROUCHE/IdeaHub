@@ -37,6 +37,16 @@ No Redux. Fonts via @fontsource.
 - Do not add a catch-all `vendor` manual chunk in `vite.config.ts`: lazy-only dependencies must stay
   in lazy chunks. Keep route pages lazy (including login/join/detail) and fonts limited to the
   latin subset/used weights (`src/fonts.css` + latin JetBrains Mono CSS).
+- Animate only `transform` and `opacity` (plus `color`/`box-shadow` transitions on
+  hover/focus), using the motion tokens in `src/index.css` (`--motion-fast/base/slow`,
+  120-250ms ease-out). Never animate width/height/top/left/margins in loops, and no
+  exit animation may block navigation. Always respect `prefers-reduced-motion`
+  (CSS block in `index.css` plus JS checks before FLIP/smooth scroll).
+- Popular feed lists (`sort=popular`, no `authorId`) are re-sorted locally through
+  `sortIdeasPopular` in `features/ideas/ordering.ts` inside the shared idea-cache
+  update path; never re-sort recent, author, my-ideas, admin or comment lists that
+  way. After a vote settles, a single shared 1200ms debounce invalidates only the
+  active popular lists (see `useToggleVote`).
 - Do only the step requested. Do not add libraries beyond the plan.
 - Run lint, build and test after each step, then stop.
 - Unclear? Choose the simplest option and add it to ASSUMPTIONS.md.

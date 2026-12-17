@@ -26,7 +26,7 @@ function IdeaCard({ idea, onToggleVote, votePending = false }: IdeaCardProps) {
     commentCount === 1 ? "1 comment" : `${commentCount} comments`
 
   return (
-    <article className="relative flex overflow-hidden rounded-[14px] border border-ink shadow-hard">
+    <article className="motion-card-hover relative flex overflow-hidden rounded-[14px] border border-ink shadow-hard">
       {idea.isFeatured ? (
         <div className="flex w-24 shrink-0 flex-col justify-center gap-2 border-r border-ink bg-lime p-3 sm:w-40 sm:p-4">
           <Pin className="size-4 text-ink" aria-hidden="true" />

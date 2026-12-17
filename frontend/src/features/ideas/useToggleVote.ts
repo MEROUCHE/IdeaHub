@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { ApiError, del, put } from "@/api/client"
 import type { components } from "@/api/schema"
 import {
+  isPopularFeedListKey,
   restoreIdeaCaches,
   snapshotIdeaCaches,
   updateIdeaInCaches,
@@ -20,6 +21,28 @@ export interface ToggleVoteVariables {
 
 interface ToggleVoteContext {
   snapshot: IdeaCacheSnapshot
+}
+
+let refetchTimer: ReturnType<typeof setTimeout> | null = null
+let votesInFlight = 0
+
+function schedulePopularRefetch(
+  queryClient: ReturnType<typeof useQueryClient>,
+) {
+  if (refetchTimer != null) {
+    clearTimeout(refetchTimer)
+  }
+  refetchTimer = setTimeout(() => {
+    refetchTimer = null
+    if (votesInFlight > 0) {
+      schedulePopularRefetch(queryClient)
+      return
+    }
+    void queryClient.invalidateQueries({
+      predicate: (query) => isPopularFeedListKey(query.queryKey),
+      refetchType: "active",
+    })
+  }, 1200)
 }
 
 export function useToggleVote() {
@@ -40,6 +63,7 @@ export function useToggleVote() {
         ? del<VoteResponse>(`/ideas/${ideaId}/vote`)
         : put<VoteResponse>(`/ideas/${ideaId}/vote`),
     onMutate: async ({ ideaId, hasVoted }) => {
+      votesInFlight += 1
       setPendingIds((previous) => new Set(previous).add(ideaId))
       await queryClient.cancelQueries({ queryKey: ideaKeys.root })
       const snapshot = snapshotIdeaCaches(queryClient)
@@ -82,6 +106,8 @@ export function useToggleVote() {
       toast.error("Could not update your vote. Please try again.")
     },
     onSettled: (_data, _error, variables) => {
+      votesInFlight = Math.max(0, votesInFlight - 1)
+      schedulePopularRefetch(queryClient)
       setPendingIds((previous) => {
         const next = new Set(previous)
         next.delete(variables.ideaId)

@@ -77,7 +77,7 @@ src/
     admin/        dashboard, review page, stats/table/comments panels
     styleguide/   dev-only component showcase at /styleguide
   routes/         router (appRoutes) and route guards
-  lib/            formatting, categories/status maps, roles, safe-next, errors
+  lib/            formatting, categories/status maps, roles, safe-next, errors, useFlip
   test/           Vitest setup, MSW server/handlers, accessibility smoke tests
 docs/
   openapi.json    copy of the backend OpenAPI contract
@@ -93,3 +93,19 @@ Profile photos are uploaded from the profile page (JPEG/PNG, at most 2 MB)
 and removed after confirmation; the header avatar updates immediately. Every
 author name (idea cards, idea detail, comments, admin screens) links to the
 public profile at `/members/:id`.
+
+## Motion and live feed re-ordering
+
+Light transitions use the tokens in `src/index.css` (`--motion-fast` 120ms,
+`--motion-base` 200ms, `--motion-slow` 250ms, ease-out) and keyframe utilities
+(`motion-fade-in`, `motion-rise-in`, `motion-pop`, `motion-highlight`,
+`motion-route-in`). Only `transform` and `opacity` are animated (plus
+color/box-shadow on hover/focus), and everything is disabled under
+`prefers-reduced-motion`.
+
+On the "Most popular" feed, voting re-sorts the cached page immediately
+(`sortIdeasPopular` in `features/ideas/ordering.ts`: featured, then votes, then
+published date, then id) and the moved cards FLIP-animate to their new
+positions, with a lime highlight (and scroll-into-view when needed) on the
+voted card. About 1200ms after the last vote settles, the active popular lists
+are refetched once to reconcile page boundaries. "Most recent" never reorders.

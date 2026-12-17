@@ -60,6 +60,19 @@ describe("VoteButton", () => {
     expect(onToggle).not.toHaveBeenCalled()
   })
 
+  it("remounts the count span with the pop class when the count changes", () => {
+    const { rerender } = render(
+      <VoteButton count={6} hasVoted={false} onToggle={vi.fn()} />,
+    )
+    const before = screen.getByText("6")
+
+    rerender(<VoteButton count={7} hasVoted onToggle={vi.fn()} />)
+
+    const after = screen.getByText("7")
+    expect(after).not.toBe(before)
+    expect(after.className).toContain("motion-pop")
+  })
+
   it("is disabled while pending", () => {
     render(<VoteButton count={6} hasVoted={false} pending onToggle={vi.fn()} />)
 

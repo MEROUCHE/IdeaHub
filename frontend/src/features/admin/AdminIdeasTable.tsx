@@ -32,8 +32,14 @@ function AdminIdeasTable({ ideas }: AdminIdeasTableProps) {
           </tr>
         </thead>
         <tbody className="divide-y divide-ink/10">
-          {ideas.map((idea) => (
-            <tr key={idea.id}>
+          {ideas.map((idea, index) => (
+            <tr
+              key={idea.id}
+              className="motion-rise-in"
+              style={
+                index < 6 ? { animationDelay: `${index * 30}ms` } : undefined
+              }
+            >
               <td className="px-4 py-4">
                 <p className="font-bold text-ink">
                   {idea.title ?? ""}

@@ -26,7 +26,7 @@ function MyIdeaCard({ idea, viewerId }: MyIdeaCardProps) {
   ]
 
   return (
-    <article className="rounded-[14px] border border-ink bg-card p-5 shadow-hard sm:p-6">
+    <article className="motion-card-hover rounded-[14px] border border-ink bg-card p-5 shadow-hard sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {idea.category ? <CategoryTag category={idea.category} /> : <span />}
         {status ? <StatusBadge status={status} /> : null}

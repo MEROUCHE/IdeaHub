@@ -12,7 +12,7 @@ interface HeaderProps {
 
 function pillClassName({ isActive }: { isActive: boolean }) {
   return cn(
-    "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-ink transition-colors",
+    "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-ink transition-colors active:translate-y-px",
     isActive ? "bg-ink text-cream" : "hover:bg-lavender",
   )
 }

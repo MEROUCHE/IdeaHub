@@ -13,7 +13,7 @@ function CategoryTag({ category, className }: CategoryTagProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-ink bg-white px-2.5 py-1 font-mono text-xs text-ink",
+        "inline-flex items-center gap-1.5 rounded-full border border-ink bg-white px-2.5 py-1 font-mono text-xs text-ink transition-colors",
         className,
       )}
     >

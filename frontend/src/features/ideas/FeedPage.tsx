@@ -1,3 +1,4 @@
+import { useCallback, useRef, useState } from "react"
 import { Link } from "react-router"
 import EmptyState from "@/components/EmptyState"
 import ErrorState from "@/components/ErrorState"
@@ -12,6 +13,7 @@ import { useFeedParams } from "@/features/ideas/feedParams"
 import { viewerIdFromUser } from "@/features/ideas/keys"
 import { useIdeasFeed } from "@/features/ideas/useIdeasFeed"
 import { useVoteAction } from "@/features/ideas/useVoteAction"
+import { useFlipList } from "@/lib/useFlip"
 import { useScrollToList } from "@/lib/useScrollToList"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
@@ -36,6 +38,19 @@ function FeedPage() {
 
   const ideas = feed.data?.content ?? []
   const totalPages = feed.data?.totalPages ?? 0
+
+  const flipRef = useRef<HTMLDivElement>(null)
+  const [highlightId, setHighlightId] = useState<number | null>(null)
+  const clearHighlight = useCallback(() => setHighlightId(null), [])
+  useFlipList(flipRef, ideas.map((idea) => idea.id ?? "").join(","), {
+    highlightId,
+    onHighlightHandled: clearHighlight,
+  })
+
+  const handleVote = (ideaId: number, hasVoted: boolean) => {
+    setHighlightId(ideaId)
+    handleToggleVote(ideaId, hasVoted)
+  }
 
   return (
     <div>
@@ -94,14 +109,24 @@ function FeedPage() {
           )
         ) : (
           <>
-            <div className="space-y-4">
+            <div ref={flipRef} className="space-y-4">
               {ideas.map((idea, index) => (
-                <IdeaCard
+                <div
                   key={idea.id ?? index}
-                  idea={idea}
-                  votePending={isVotePending(idea.id ?? -1)}
-                  onToggleVote={handleToggleVote}
-                />
+                  data-flip-id={idea.id ?? index}
+                  className="motion-rise-in rounded-[14px]"
+                  style={
+                    index < 6
+                      ? { animationDelay: `${index * 30}ms` }
+                      : undefined
+                  }
+                >
+                  <IdeaCard
+                    idea={idea}
+                    votePending={isVotePending(idea.id ?? -1)}
+                    onToggleVote={handleVote}
+                  />
+                </div>
               ))}
             </div>
             <div className="mt-8">

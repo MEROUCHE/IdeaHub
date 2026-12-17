@@ -1,4 +1,5 @@
 import { ChevronDown, LogOut } from "lucide-react"
+import { useState } from "react"
 import { Link } from "react-router"
 import Avatar from "@/components/Avatar"
 import {
@@ -23,9 +24,10 @@ interface UserMenuProps {
 
 function UserMenu({ user, onSignOut }: UserMenuProps) {
   const name = displayName(user)
+  const [open, setOpen] = useState(false)
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -34,7 +36,10 @@ function UserMenu({ user, onSignOut }: UserMenuProps) {
         >
           <Avatar name={name} avatarUrl={user.avatarUrl} size="sm" eager />
           <span className="hidden min-[640px]:inline">{name}</span>
-          <ChevronDown className="size-4" aria-hidden="true" />
+          <ChevronDown
+            className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

@@ -6,6 +6,23 @@ import "vitest-axe/extend-expect"
 import { server } from "@/test/server"
 
 configure({ asyncUtilTimeout: 5000 })
+
+if (typeof window.matchMedia !== "function") {
+  window.matchMedia = (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  })
+}
+
+if (typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = () => undefined
+}
 expect.extend(matchers)
 
 beforeAll(() => {

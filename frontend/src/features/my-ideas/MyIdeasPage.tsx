@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
+import { useRef } from "react"
 import { Link } from "react-router"
 import EmptyState from "@/components/EmptyState"
 import ErrorState from "@/components/ErrorState"
@@ -13,6 +14,7 @@ import MyIdeaCard from "@/features/my-ideas/MyIdeaCard"
 import StatusFilter from "@/features/my-ideas/StatusFilter"
 import { useMyIdeasParams } from "@/features/my-ideas/myIdeasParams"
 import { useMyIdeas } from "@/features/my-ideas/useMyIdeas"
+import { useFlipList } from "@/lib/useFlip"
 import { useScrollToList } from "@/lib/useScrollToList"
 import { useDocumentTitle } from "@/lib/useDocumentTitle"
 
@@ -28,6 +30,11 @@ function MyIdeasPage() {
 
   const ideas = myIdeas.data?.content ?? []
   const totalPages = myIdeas.data?.totalPages ?? 0
+  const flipRef = useRef<HTMLDivElement>(null)
+  useFlipList(
+    flipRef,
+    ideas.map((idea) => idea.id ?? "").join(","),
+  )
   const hasActiveFilter = params.status !== null
 
   return (
@@ -93,13 +100,20 @@ function MyIdeasPage() {
           )
         ) : (
           <>
-            <div className="space-y-4">
+            <div ref={flipRef} className="space-y-4">
               {ideas.map((idea, index) => (
-                <MyIdeaCard
+                <div
                   key={idea.id ?? index}
-                  idea={idea}
-                  viewerId={viewerId}
-                />
+                  data-flip-id={idea.id ?? index}
+                  className="motion-rise-in rounded-[14px]"
+                  style={
+                    index < 6
+                      ? { animationDelay: `${index * 30}ms` }
+                      : undefined
+                  }
+                >
+                  <MyIdeaCard idea={idea} viewerId={viewerId} />
+                </div>
               ))}
             </div>
             <div className="mt-8">

@@ -6,7 +6,7 @@ interface ListSkeletonProps {
 
 function ListSkeleton({ count }: ListSkeletonProps) {
   return (
-    <div className="space-y-4">
+    <div className="motion-fade-in space-y-4">
       {Array.from({ length: count }, (_, index) => (
         <IdeaCardSkeleton key={index} />
       ))}

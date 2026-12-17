@@ -15,6 +15,7 @@ interface CommentItemProps {
   viewerId: ViewerId
   currentUserId: number | null
   isAdmin: boolean
+  riseIndex?: number
 }
 
 function CommentItem({
@@ -23,6 +24,7 @@ function CommentItem({
   viewerId,
   currentUserId,
   isAdmin,
+  riseIndex,
 }: CommentItemProps) {
   const [editing, setEditing] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -53,7 +55,15 @@ function CommentItem({
   }
 
   return (
-    <li className="flex gap-3 py-4">
+    <li
+      data-flip-id={comment.id ?? ""}
+      className="motion-rise-in flex gap-3 py-4"
+      style={
+        riseIndex != null && riseIndex < 6
+          ? { animationDelay: `${riseIndex * 30}ms` }
+          : undefined
+      }
+    >
       <Avatar
         name={name}
         avatarUrl={comment.author?.avatarUrl}

@@ -46,6 +46,95 @@ describe("updateIdeaInCaches", () => {
     })
   })
 
+  it("re-sorts a popular list when a vote changes the rank", () => {
+    const queryClient = new QueryClient()
+    seed(queryClient)
+
+    updateIdeaInCaches(queryClient, 2, (idea) => ({
+      ...idea,
+      hasVoted: true,
+      voteCount: 7,
+    }))
+
+    const page = queryClient.getQueryData<IdeaPage>(LIST_KEY)
+    expect(page?.content?.map((idea) => idea.id)).toEqual([2, 1])
+  })
+
+  it("keeps a pinned idea first when another idea gains votes", () => {
+    const queryClient = new QueryClient()
+    const pinned: IdeaSummary = {
+      id: 3,
+      title: "Pinned",
+      voteCount: 0,
+      isFeatured: true,
+    }
+    queryClient.setQueryData<IdeaPage>(LIST_KEY, {
+      content: [pinned, IDEA_1, IDEA_2],
+      totalPages: 1,
+    })
+
+    updateIdeaInCaches(queryClient, 1, (idea) => ({
+      ...idea,
+      voteCount: 99,
+    }))
+
+    const page = queryClient.getQueryData<IdeaPage>(LIST_KEY)
+    expect(page?.content?.map((idea) => idea.id)).toEqual([3, 1, 2])
+  })
+
+  it("re-sorts only popular feed lists, not recent or author lists", () => {
+    const queryClient = new QueryClient()
+    const recentKey = ideaKeys.list("visitor", {
+      sort: "recent",
+      page: 0,
+      size: 10,
+    })
+    const authorKey = ideaKeys.list("visitor", {
+      sort: "popular",
+      page: 0,
+      size: 10,
+      authorId: 42,
+    })
+    const otherPageKey = ideaKeys.list("visitor", {
+      sort: "popular",
+      page: 1,
+      size: 10,
+    })
+    const categoryKey = ideaKeys.list("visitor", {
+      sort: "popular",
+      page: 0,
+      size: 10,
+      category: "PROJECT",
+    })
+    const page: IdeaPage = { content: [IDEA_1, IDEA_2], totalPages: 2 }
+    queryClient.setQueryData(recentKey, page)
+    queryClient.setQueryData(authorKey, page)
+    queryClient.setQueryData(otherPageKey, page)
+    queryClient.setQueryData(categoryKey, page)
+
+    updateIdeaInCaches(queryClient, 2, (idea) => ({
+      ...idea,
+      voteCount: 7,
+    }))
+
+    expect(
+      queryClient.getQueryData<IdeaPage>(recentKey)?.content?.map((i) => i.id),
+    ).toEqual([1, 2])
+    expect(
+      queryClient.getQueryData<IdeaPage>(authorKey)?.content?.map((i) => i.id),
+    ).toEqual([1, 2])
+    expect(
+      queryClient
+        .getQueryData<IdeaPage>(otherPageKey)
+        ?.content?.map((i) => i.id),
+    ).toEqual([2, 1])
+    expect(
+      queryClient
+        .getQueryData<IdeaPage>(categoryKey)
+        ?.content?.map((i) => i.id),
+    ).toEqual([2, 1])
+  })
+
   it("restores the snapshot taken before the update", () => {
     const queryClient = new QueryClient()
     const page = seed(queryClient)

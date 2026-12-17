@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react"
+import { useRef } from "react"
 import { Link, useLocation } from "react-router"
 import ErrorState from "@/components/ErrorState"
 import { Button } from "@/components/ui/button"
@@ -7,6 +8,7 @@ import AddCommentForm from "@/features/comments/AddCommentForm"
 import CommentItem from "@/features/comments/CommentItem"
 import { useComments } from "@/features/comments/useComments"
 import { viewerIdFromUser } from "@/features/ideas/keys"
+import { useFlipList } from "@/lib/useFlip"
 import type { IdeaStatus } from "@/lib/status"
 
 interface DiscussionCardProps {
@@ -17,7 +19,10 @@ interface DiscussionCardProps {
 
 function DiscussionSkeleton() {
   return (
-    <div aria-hidden="true" className="space-y-4 motion-safe:animate-pulse">
+    <div
+      aria-hidden="true"
+      className="motion-fade-in space-y-4 motion-safe:animate-pulse"
+    >
       {[0, 1].map((row) => (
         <div key={row} className="flex gap-3">
           <div className="size-7 shrink-0 rounded-full bg-ink/10" />
@@ -39,6 +44,11 @@ function DiscussionCard({ ideaId, status, commentCount }: DiscussionCardProps) {
 
   const comments =
     commentsQuery.data?.pages.flatMap((page) => page.content ?? []) ?? []
+  const listRef = useRef<HTMLUListElement>(null)
+  useFlipList(
+    listRef,
+    comments.map((comment) => comment.id ?? "").join(","),
+  )
   const countLabel =
     commentCount === 1 ? "1 comment" : `${commentCount} comments`
 
@@ -63,7 +73,7 @@ function DiscussionCard({ ideaId, status, commentCount }: DiscussionCardProps) {
                 No comments yet. Start the discussion.
               </p>
             ) : (
-              <ul className="divide-y divide-ink/10">
+              <ul ref={listRef} className="divide-y divide-ink/10">
                 {comments.map((comment, index) => (
                   <CommentItem
                     key={comment.id ?? index}
@@ -72,6 +82,7 @@ function DiscussionCard({ ideaId, status, commentCount }: DiscussionCardProps) {
                     viewerId={viewerId}
                     currentUserId={user?.id ?? null}
                     isAdmin={user?.role === "ADMIN"}
+                    riseIndex={index}
                   />
                 ))}
               </ul>
