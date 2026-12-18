@@ -16,6 +16,20 @@ React, TypeScript strict, Vite, React Router, TanStack Query, Tailwind CSS,
 shadcn/ui, React Hook Form + Zod, sonner, lucide-react, Vitest + Testing Library + MSW.
 No Redux. Fonts via @fontsource.
 
+## Production deployment (nginx and 429 handling)
+- `nginx.conf` is used by both the dev stack and `compose.prod.yaml`. Keep its
+  `map $http_x_forwarded_proto $forwarded_proto` (incoming header wins, else
+  `$scheme`) for `X-Forwarded-Proto` and `X-Forwarded-For
+  $proxy_add_x_forwarded_for`, so Caddy's HTTPS scheme reaches the backend in
+  production while the dev stack still behaves as before. Only Caddy publishes
+  ports in `compose.prod.yaml`; nginx serves the SPA and proxies `/api` to
+  `backend:8080` internally.
+- Auth endpoints are rate limited by the backend and return HTTP 429 with
+  `Retry-After`. Login shows the form-level error "Too many attempts. Please
+  wait a few minutes and try again." (from `TOO_MANY_ATTEMPTS_MESSAGE` in
+  `features/auth/errors.ts`); Join shows the same text as a toast. Other errors
+  keep their existing messages. See `../docs/DEPLOYMENT.md`.
+
 ## Commands (run from this folder, Windows)
 - Dev: npm run dev (proxies /api to http://localhost:8080)
 - Check: npm run lint, npm run build, npm test (all three must pass with 0 lint warnings)
@@ -65,3 +79,4 @@ No Redux. Fonts via @fontsource.
 - Phase 7 quality (resilience, performance, accessibility, responsive, axe tests, consistency, docs): done
 - Phase 8 docker/compose wiring: done
 - Profile photos and public profiles (upload/remove, /members/:id, author links): done; mockup-less screens recorded in ASSUMPTIONS.md and awaiting owner review
+- Production deployment support (429 messages, proxy header preservation): done

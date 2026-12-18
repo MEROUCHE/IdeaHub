@@ -13,7 +13,8 @@ import org.springframework.validation.annotation.Validated;
 public record AppProperties(
         @Valid @NotNull Jwt jwt,
         @Valid @NotNull Cookie cookie,
-        @Valid @NotNull Admin admin
+        @Valid @NotNull Admin admin,
+        boolean trustProxy
 ) {
 
     public record Jwt(

@@ -10,7 +10,10 @@ import { DoorIllustration } from "@/components/illustrations"
 import { Input } from "@/components/ui/input"
 import AuthCard from "@/features/auth/AuthCard"
 import AuthSubmitButton from "@/features/auth/AuthSubmitButton"
-import { getAuthFieldErrors } from "@/features/auth/errors"
+import {
+  getAuthFieldErrors,
+  TOO_MANY_ATTEMPTS_MESSAGE,
+} from "@/features/auth/errors"
 import { loginSchema, type LoginValues } from "@/features/auth/schemas"
 import { useLogin } from "@/features/auth/useLogin"
 import { safeNext } from "@/lib/safeNext"
@@ -44,6 +47,8 @@ function LoginPage() {
       if (error instanceof ApiError && error.status === 401) {
         setFormError("Incorrect username, email or password.")
         setValue("password", "")
+      } else if (error instanceof ApiError && error.status === 429) {
+        setFormError(TOO_MANY_ATTEMPTS_MESSAGE)
       } else {
         toast.error(getAuthFieldErrors(error).message)
       }

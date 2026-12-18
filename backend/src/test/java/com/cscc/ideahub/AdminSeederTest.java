@@ -27,7 +27,8 @@ class AdminSeederTest {
         AppProperties props = new AppProperties(
                 new AppProperties.Jwt("0123456789abcdef0123456789abcdef", 1440),
                 new AppProperties.Cookie(false),
-                new AppProperties.Admin("", "", "")
+                new AppProperties.Admin("", "", ""),
+                false
         );
 
         AdminSeeder seeder = new AdminSeeder(userRepository, passwordEncoder, props);
@@ -44,7 +45,8 @@ class AdminSeederTest {
         AppProperties props = new AppProperties(
                 new AppProperties.Jwt("0123456789abcdef0123456789abcdef", 1440),
                 new AppProperties.Cookie(false),
-                new AppProperties.Admin("admin", "", "secret")
+                new AppProperties.Admin("admin", "", "secret"),
+                false
         );
 
         AdminSeeder seeder = new AdminSeeder(userRepository, passwordEncoder, props);

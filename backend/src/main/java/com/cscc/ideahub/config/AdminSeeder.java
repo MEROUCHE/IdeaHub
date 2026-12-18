@@ -48,7 +48,7 @@ public class AdminSeeder implements ApplicationRunner {
 
         User seeded = new User(username, email, passwordEncoder.encode(admin.password()), null, Role.ADMIN);
         userRepository.save(seeded);
-        log.info("Seeded initial admin account '{}'", username);
+        log.info("Seeded initial admin account");
     }
 
     private static boolean isBlank(String value) {

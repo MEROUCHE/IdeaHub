@@ -138,6 +138,88 @@ Cross-feature rules that follow from the mapping:
 - JPA scans the whole base package, so entities and Spring Data repositories are still found. `IdeaQueryRepository` and `IdeaQueryRepositoryImpl` must stay in the same package for the custom fragment to work.
 - JPQL constructor expressions contain fully qualified names as strings; they are updated whenever a row record or DTO moves.
 
+- **Cookie and login errors (deployment)**: `POST /auth/login` and
+  `POST /auth/register` return HTTP 429 with a `Retry-After` header and the
+  problem-detail detail `"Too many attempts. Please try again later."` when a
+  rate limit is exceeded (see section 11). The login page shows the form-level
+  message `"Too many attempts. Please wait a few minutes and try again."` and
+  the join page shows the same text as a toast; only 429 is special-cased, other
+  errors keep their existing messages.
+- **Proxy headers and scheme (deployment)**: production requests travel
+  Caddy (TLS) -> `frontend` nginx -> `backend`. nginx keeps
+  `X-Forwarded-For $proxy_add_x_forwarded_for` and now passes
+  `X-Forwarded-Proto $forwarded_proto`, where a `map` uses the incoming
+  `X-Forwarded-Proto` if present and otherwise `$scheme`, so the dev stack
+  (no incoming header) still sends `http`. The backend's `trust-proxy`
+  (`TRUST_PROXY`) reads the first `X-Forwarded-For` entry only in production;
+  Caddy is the only service publishing ports in `compose.prod.yaml`.
+
+## 11. Production Deployment & Hardening
+
+- **Profile**: production runs with `SPRING_PROFILES_ACTIVE=prod` and
+  `application-prod.yml`, which disables springdoc (`/api/v3/api-docs`,
+  `/api/swagger-ui.html` return 404), exposes only `GET /api/actuator/health`
+  with details/components hidden, sets all `server.error.include-*` to
+  false/never, enables graceful shutdown, and logs at INFO. The default and dev
+  profiles keep API docs and current behaviour.
+- **Startup safety (`ProductionStartupValidator`, prod profile only)**: refuses
+  to start when `JWT_SECRET` is blank, shorter than 32 characters or contains an
+  `.env.example` placeholder (`change-me`, `generate-a-random`,
+  `PASTE_A_RANDOM...`); refuses when no `ADMIN` exists yet and `ADMIN_PASSWORD`
+  is a placeholder or shorter than 12 characters; logs a warning when
+  `COOKIE_SECURE=false`. The existing `AdminSeeder` still requires the admin
+  variables only on first start, and its log no longer prints the username.
+- **Rate limiting (`ratelimit/`)**: implemented in memory with no new library.
+  - Login failures: 5 failed attempts per (client IP, lowercased/trimmed
+    username/email) per 15 minutes; the 6th failure returns 429. A successful
+    login clears that pair's failure counter (even after lockout), so a correct
+    password is never blocked by prior failures from the same pair. Limits are
+    applied after authentication failed; failed attempts 1–5 still return 401.
+  - Login volume: 30 login requests per client IP per 15 minutes, checked before
+    authentication.
+  - Registration: 5 requests per client IP per hour, checked before creating
+    the account (duplicate/validation attempts also count).
+  - 429 responses are RFC 7807 problem-detail (`application/problem+json`,
+    title `"Too Many Requests"`, detail
+    `"Too many attempts. Please try again later."`) with `Retry-After` in
+    whole seconds (ceiling of the remaining window).
+  - Why: mitigate credential stuffing/brute force and mass registration without
+    adding a dependency. Limits are per backend process, so the backend is
+    intended to run as a single replica; counters reset on restart. The map is
+    bounded to 10,000 active entries (oldest active entries evicted if full),
+    thread-safe, and expired entries are removed by a scheduled sweep (default
+    every 60 seconds via `app.rate-limit.eviction-interval-ms`) as well as on
+    access. A `Clock` bean is injected for tests.
+- **Client IP resolution (`ClientIpResolver`)**: client IP is the first
+  `X-Forwarded-For` entry when `app.trust-proxy` (`TRUST_PROXY`, default false)
+  is true, otherwise the remote address. Because Spring's
+  `forward-headers-strategy: framework` wraps the request and filters the
+  header, the resolver unwraps to the container request so `TRUST_PROXY` alone
+  decides whether `X-Forwarded-For` is trusted. Enabling it is only safe behind
+  a proxy that overwrites/appends the header and when the backend is not
+  reachable directly.
+- **Production stack (`compose.prod.yaml`, `Caddyfile`, `.env.example`,
+  scripts)**: `compose.prod.yaml` is standalone (not an override): `db`
+  (postgres:16, healthcheck, `db_data`), `backend` (prod profile,
+  `TRUST_PROXY=true`, `COOKIE_SECURE` default true, `avatar_data`,
+  `depends_on` db healthy, healthcheck `curl` on
+  `http://localhost:8080/api/actuator/health`), `frontend`, and `caddy:2` with
+  `DOMAIN`/`ACME_EMAIL`, `Caddyfile`, `caddy_data`/`caddy_config`, publishing
+  `${HTTP_PORT:-80}`/`${HTTPS_PORT:-443}` plus `443/udp`. All services use
+  json-file logging capped at 10 MB × 3 files. Caddyfile sets security headers
+  (`Strict-Transport-Security "max-age=31536000"`, `X-Content-Type-Options
+  nosniff`, `Referrer-Policy strict-origin-when-cross-origin`,
+  `X-Frame-Options DENY`, removes `Server`), `encode zstd gzip` and proxies to
+  `frontend:80`. Nothing except Caddy publishes ports: the backend, frontend
+  and database are not reachable from the internet, so `TRUST_PROXY=true` is
+  safe. `scripts/backup.sh` (pg_dump + avatar volume archive, keeps 14,
+  resolves volume by Compose project label), `scripts/restore.sh` (confirmation
+  `RESTORE`, drop/recreate schema, avatars, restart backend) and
+  `scripts/deploy.sh` (`git pull --ff-only`, backup, rebuild/start, 120s health
+  wait, status, prune dangling images, last 50 backend log lines on timeout)
+  are LF-only (`*.sh text eol=lf`) executable scripts for Linux. `backups/` is
+  git-ignored. Full server setup is in `docs/DEPLOYMENT.md`.
+
 ## 10. Refactoring Decisions
 
 - **Search/query structure**: `IdeaQueryRepositoryImpl` keeps the custom fragment implementation and uses package-private `SearchPattern` for escaped `ILIKE ... ESCAPE '\'` patterns; JPQL mapping lives in `IdeaQueryMapper` with top-level `FeedRow`/`AdminRow`/`DetailRow`. Do not move custom fragment classes into different packages.

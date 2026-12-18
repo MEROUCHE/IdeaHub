@@ -136,6 +136,31 @@ describe("LoginPage", () => {
     expect(screen.getByLabelText("Username or email")).toHaveValue("amina")
   })
 
+  it("shows the form-level message on 429", async () => {
+    server.use(
+      http.post("*/api/auth/login", () =>
+        HttpResponse.json(
+          {
+            status: 429,
+            title: "Too Many Requests",
+            detail: "Too many attempts. Please try again later.",
+          },
+          { status: 429 },
+        ),
+      ),
+    )
+    renderLogin()
+
+    await screen.findByLabelText("Username or email")
+    await fillAndSubmit("amina", "password123")
+
+    expect(
+      await screen.findByRole("alert"),
+    ).toHaveTextContent(
+      "Too many attempts. Please wait a few minutes and try again.",
+    )
+  })
+
   it("disables the button while pending", async () => {
     server.use(
       http.post("*/api/auth/login", async () => {

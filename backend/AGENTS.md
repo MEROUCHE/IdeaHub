@@ -47,6 +47,36 @@ stats/    controller, service, dto                       admin dashboard counts 
   named <userId>-<uuid>.jpg; never use client file names.
 - External avatar URLs are removed. GET /users/** is public and never exposes email.
 
+## Production hardening (deployment)
+- Auth rate limits (`ratelimit/`): in-memory, thread-safe bounded map (max 10,000
+  entries, expired entries evicted by a scheduled sweep). Login records 5 failed
+  attempts per (client IP, lowercased identifier) per 15 minutes and also caps
+  login requests at 30 per IP per 15 minutes; a successful login clears the
+  failure counter for that pair. Register is capped at 5 requests per IP per hour.
+  Over-limit requests return 429 with `Retry-After` and problem-detail detail
+  `"Too many attempts. Please try again later."`. Limits exist to slow credential
+  stuffing and registration spam without adding a library; state is per-process,
+  so the backend must run as a single replica (restart clears counters).
+- Client IP: first `X-Forwarded-For` entry when `app.trust-proxy` (`TRUST_PROXY`)
+  is true, else the remote address. `TRUST_PROXY` defaults to false; production
+  enables it only because the backend has no published port and is reachable
+  solely through the nginx/Caddy proxy chain. Never enable it on a directly
+  exposed backend.
+- `prod` profile (`application-prod.yml`, `SPRING_PROFILES_ACTIVE=prod`): disables
+  springdoc/Swagger UI, exposes actuator health only with no details/components,
+  disables all error include options, enables graceful shutdown and logs at INFO.
+  `ProductionStartupValidator` refuses to start when `JWT_SECRET` is shorter than
+  32 characters or contains an `.env.example` placeholder, and when no admin
+  exists yet and `ADMIN_PASSWORD` is a placeholder or shorter than 12 characters;
+  it logs a warning when `COOKIE_SECURE=false`. Default/dev/test profiles are
+  unchanged.
+- `compose.prod.yaml` publishes only Caddy's 80/443 ports; `db`, `backend` and
+  `frontend` use `expose` only. `frontend/nginx.conf` preserves an incoming
+  `X-Forwarded-Proto` (Caddy's) via a `map` falling back to `$scheme`, and appends
+  to `X-Forwarded-For`; backend runs `server.forward-headers-strategy: framework`
+  so the redirect/cookie scheme follows the proxy chain. Keep these headers
+  intact when changing nginx or Caddy.
+
 ## Commands (run from this folder, Windows PowerShell)
 - Compile: ./mvnw -q compile
 - Tests:   ./mvnw verify (full checks: ./mvnw clean verify before finishing a task)
@@ -80,3 +110,4 @@ stats/    controller, service, dto                       admin dashboard counts 
 - Phase 5 delivery: 5a OpenAPI documentation and 5b README/ASSUMPTIONS cleanup done; 5c Docker smoke test done by the owner
 - Profile photos (uploads) and public member profiles: done
 - Package reorganization by feature (layers inside each feature): done
+- Production deployment (rate limits, prod profile, startup checks, compose.prod/Caddy): done

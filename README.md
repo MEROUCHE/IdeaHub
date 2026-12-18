@@ -21,6 +21,32 @@ That one command builds and starts the database, the backend and the
 frontend. Stop with `docker compose down` (add `-v` to also delete the
 database and avatar volumes).
 
+## Deployment (production)
+
+For a single Linux VPS there is a separate production stack in
+`compose.prod.yaml`: Caddy terminates HTTPS (automatic Let's Encrypt
+certificates), and only Caddy publishes ports 80/443; the frontend, backend
+and PostgreSQL stay on the private Docker network. Full step-by-step
+instructions for a fresh Ubuntu server are in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+Short version, on the server from the repository root after setting up DNS
+and filling in the production section of `.env`:
+
+```bash
+cp .env.example .env          # fill in real values; see docs/DEPLOYMENT.md
+docker compose -f compose.prod.yaml up -d --build
+./scripts/deploy.sh           # update later: git pull + backup + rebuild
+./scripts/backup.sh           # write ./backups/db-*.sql.gz and avatars-*.tar.gz
+```
+
+The production profile (`SPRING_PROFILES_ACTIVE=prod`) disables Swagger/OpenAPI
+docs, exposes only `/api/actuator/health`, hides error details and refuses to
+start with placeholder or weak secrets. Back up and restore with
+`scripts/backup.sh` and `scripts/restore.sh`; see
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for updates, rollback, cron backups,
+monitoring and troubleshooting.
+
 ## URLs
 
 | URL                                        | What                                       |
@@ -48,6 +74,14 @@ template — never commit the real `.env`):
 | `ADMIN_EMAIL`             | Email of the initial admin                                     |
 | `ADMIN_PASSWORD`          | Password of the initial admin                                  |
 | `FRONTEND_PORT`           | Host port for the frontend service (default 8082)              |
+| `TRUST_PROXY`             | Trust the first `X-Forwarded-For` entry for client IP (default false; true in production) |
+| `DOMAIN`                  | Production domain served by Caddy (hostname only)              |
+| `ACME_EMAIL`              | Email for Let's Encrypt certificate notices                    |
+| `HTTP_PORT` / `HTTPS_PORT` | Host ports published by Caddy in production (default 80 / 443) |
+
+The production-only variables live in the clearly marked second part of
+`.env.example`; `.env` is git-ignored, and `.env.example` holds placeholders
+only. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete guide.
 
 ## Profile photos and backups
 

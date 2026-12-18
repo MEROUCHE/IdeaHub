@@ -88,6 +88,26 @@
 - Feed live re-ordering: popular (`sort=popular`) cached lists are re-sorted through the pure `sortIdeasPopular` in `features/ideas/ordering.ts` (featured, then votes, then `publishedAt`, then id, all descending) inside the shared idea-cache update path, so optimistic updates and server reconciles move cards immediately. Author lists, recent lists, my-ideas, admin and comment lists are never re-sorted this way. `sort=recent` does not reorder locally.
 - After a vote settles, one shared debounce timer waits 1200ms (reset by every new vote, and never firing while a vote is in flight) and then invalidates only the current viewer's popular feed lists with `refetchType: "active"`; inactive cached pages are only marked stale. This is the reconciliation for ideas crossing a page boundary: the live re-sort only reorders within each fetched page, so cross-page correctness arrives with that refetch. The detail query and other lists are left alone.
 
+## Production deployment
+
+- **429 handling**: the backend rate-limits login and registration and returns
+  HTTP 429 with a `Retry-After` header. `TOO_MANY_ATTEMPTS_MESSAGE` in
+  `src/features/auth/errors.ts` is `"Too many attempts. Please wait a few minutes
+  and try again."`. The login page sets it as the form-level error (preserving
+  the existing behavior for 401/other errors), and the join page shows it as a
+  toast (preserving field errors and other error toasts). No automatic retry is
+  added for 429.
+- **Proxy headers (`nginx.conf`)**: `map $http_x_forwarded_proto
+  $forwarded_proto { default $http_x_forwarded_proto; "" $scheme; }` passes an
+  incoming `X-Forwarded-Proto` from Caddy through to the backend and falls back
+  to `$scheme` in the dev stack; `X-Forwarded-For` stays
+  `$proxy_add_x_forwarded_for`. This keeps cookies/redirects HTTPS-aware in
+  production (`TRUST_PROXY=true` on the backend) without changing dev behavior.
+  `compose.prod.yaml` publishes only Caddy's ports; frontend nginx is internal.
+- **API docs**: production disables springdoc, so Swagger/OpenAPI URLs return
+  404; no frontend feature depends on them. Production setup, updates,
+  backups and troubleshooting are documented in `../docs/DEPLOYMENT.md`.
+
 ## Refactoring decisions (Parts 4-5)
 
 - **Build-only dependencies**: `@tailwindcss/vite`, `tailwindcss`, `tw-animate-css` and `shadcn` moved to `devDependencies`; they are used by Vite/CSS tooling, not shipped at runtime. `undici` is a test-only `devDependency`.

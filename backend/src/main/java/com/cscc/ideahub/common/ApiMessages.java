@@ -8,6 +8,7 @@ public final class ApiMessages {
     public static final String IDEA_NOT_FOUND = "Idea not found";
     public static final String COMMENT_NOT_FOUND = "Comment not found";
     public static final String AVATAR_NOT_FOUND = "Avatar not found";
+    public static final String TOO_MANY_ATTEMPTS = "Too many attempts. Please try again later.";
 
     private ApiMessages() {
     }

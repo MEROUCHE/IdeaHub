@@ -182,6 +182,28 @@ describe("JoinPage", () => {
     expect(screen.getByText("Email is invalid.")).toBeInTheDocument()
   })
 
+  it("shows a toast on 429", async () => {
+    server.use(
+      http.post("*/api/auth/register", () =>
+        HttpResponse.json(
+          {
+            status: 429,
+            title: "Too Many Requests",
+            detail: "Too many attempts. Please try again later.",
+          },
+          { status: 429 },
+        ),
+      ),
+    )
+    renderJoin()
+
+    await fillAndSubmit()
+
+    expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+      "Too many attempts. Please wait a few minutes and try again.",
+    )
+  })
+
   it("keeps next on the Log in link", async () => {
     renderJoin("/join?next=%2Fideas%2Fnew")
 

@@ -5,9 +5,13 @@ import { toast } from "sonner"
 import FormField from "@/components/FormField"
 import { PlusCardIllustration } from "@/components/illustrations"
 import { Input } from "@/components/ui/input"
+import { ApiError } from "@/api/client"
 import AuthCard from "@/features/auth/AuthCard"
 import AuthSubmitButton from "@/features/auth/AuthSubmitButton"
-import { getAuthFieldErrors } from "@/features/auth/errors"
+import {
+  getAuthFieldErrors,
+  TOO_MANY_ATTEMPTS_MESSAGE,
+} from "@/features/auth/errors"
 import { registerSchema, type RegisterValues } from "@/features/auth/schemas"
 import { useRegister } from "@/features/auth/useRegister"
 import { applyOrderedFieldErrors } from "@/lib/formErrors"
@@ -50,6 +54,10 @@ function JoinPage() {
       toast.success("Account created. You can log in now.")
       void navigate(loginPath)
     } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        toast.error(TOO_MANY_ATTEMPTS_MESSAGE)
+        return
+      }
       const { fieldErrors, message } = getAuthFieldErrors(error)
       const ordered = applyOrderedFieldErrors(
         fieldErrors,

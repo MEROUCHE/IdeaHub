@@ -7,6 +7,9 @@ export interface AuthFieldErrorResult {
 
 const FALLBACK_MESSAGE = "Something went wrong. Please try again."
 
+export const TOO_MANY_ATTEMPTS_MESSAGE =
+  "Too many attempts. Please wait a few minutes and try again."
+
 export function getAuthFieldErrors(error: unknown): AuthFieldErrorResult {
   if (!(error instanceof ApiError)) {
     return { fieldErrors: {}, message: FALLBACK_MESSAGE }

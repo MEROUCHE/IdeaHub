@@ -1,9 +1,11 @@
 package com.cscc.ideahub;
 
+import com.cscc.ideahub.ratelimit.AuthRateLimiter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,6 +44,14 @@ public abstract class AbstractIntegrationTest {
 
     @Autowired
     protected MockMvc mockMvc;
+
+    @Autowired
+    private AuthRateLimiter authRateLimiter;
+
+    @BeforeEach
+    void resetRateLimits() {
+        authRateLimiter.clearAll();
+    }
 
     private static Path createAvatarDir() {
         try {
